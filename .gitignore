@@ -17,6 +17,7 @@
 pgdata/
 postgres-data/
 .docker/
+docker-compose.yml
 
 # Logs
 logs
