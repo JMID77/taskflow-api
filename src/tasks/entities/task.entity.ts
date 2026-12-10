@@ -1,6 +1,7 @@
 import { Optional } from "@nestjs/common";
-import { Column, Entity, Index, PrimaryGeneratedColumn, Unique } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, RelationId, Unique } from "typeorm";
 import { BaseEntityTrack } from "../../core/database/entity.base";
+import { User } from "../../users/entities/user.entity";
 
 export enum TaskStatus {
     TODO= "TODO",
@@ -27,4 +28,15 @@ export class Task extends BaseEntityTrack {
     @Optional()
     @Column('timestamp', { name: 'due_date', nullable: true })
     dueDate: Date; // le type 'date' est renvoyé sous forme de chaîne "2026-12-31"
+
+
+    @ManyToOne(() => User, (user) => user.tasks, {
+        nullable: true,
+        onDelete: 'SET NULL', // si l'utilisateur disparaît, la tâche devient « non attribuée »
+    })
+    @JoinColumn({ name: 'owner_id' })
+    owner: User | null;
+    
+    @RelationId((task: Task) => task.owner)
+    ownerId: number | null;
 }

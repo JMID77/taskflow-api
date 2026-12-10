@@ -2,6 +2,7 @@ import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { BadRequestException, ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { RequestContextInterceptor } from './core/database/request.context-interceptor';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -34,6 +35,12 @@ async function bootstrap() {
 
   
   app.setGlobalPrefix('api/v1');
-  await app.listen(process.env.PORT ?? 3000);
+  
+  // Récupérer l'instance globale de ConfigService
+  const configService = app.get(ConfigService);
+  
+  // Lire le port proprement
+  const port = configService.get<number>('PORT', 3000);
+  await app.listen(port);
 }
 void bootstrap();

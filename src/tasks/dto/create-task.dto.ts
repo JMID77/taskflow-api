@@ -1,4 +1,4 @@
-import { IsDate, IsEnum, IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
+import { IsDate, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Length } from "class-validator";
 import { Task, TaskStatus } from "../entities/task.entity";
 import { Expose, Type } from "class-transformer";
 
@@ -21,5 +21,9 @@ export class CreateTaskDto {
     @Type(() => Date)
     @IsDate({message: `The due date must be valid and respect the ISO format (Example: 'YYYY-MM-DD').`})
     dueDate: Date;
+
+    @Expose({name: "owner_id"})
+    @IsNumber()
+    ownerId: number;
 }
 

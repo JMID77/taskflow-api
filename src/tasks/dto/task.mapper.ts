@@ -1,3 +1,4 @@
+import { UserMapper } from "../../users/dto/user.mapper";
 import { Task } from "../entities/task.entity";
 import { CreateTaskDto } from "./create-task.dto";
 import { ResponseTaskDto } from "./response-task.dto";
@@ -13,10 +14,13 @@ export class TaskMapper {
         entity.description = dto.description;
         entity.status = dto.status;
         entity.dueDate = dto.dueDate;
+        entity.ownerId = dto.ownerId;
+        console.log("MAPPER > TASKS - TOENTITY");
+        console.log(entity);
         return entity;
     }
 
-     static fromEntity(entity: Task): ResponseTaskDto {
+     static toResponse(entity: Task): ResponseTaskDto {
         const dto: ResponseTaskDto = new ResponseTaskDto();
         
         if (!entity) return dto;
@@ -26,14 +30,15 @@ export class TaskMapper {
         dto.description = entity.description;
         dto.status = entity.status;
         dto.dueDate = entity.dueDate;
+        dto.owner = UserMapper.toResponse(entity.owner);
         return dto;
     }
 
-    static fromEntities(entities: Task[]): ResponseTaskDto[] {
+    static toResponses(entities: Task[]): ResponseTaskDto[] {
         const tasks: ResponseTaskDto[] = [];
 
         if (!entities) {return tasks;}
 
-        return entities.map(entity => this.fromEntity(entity));
+        return entities.map(entity => this.toResponse(entity));
     }
 }
