@@ -20,6 +20,6 @@ export class CreateUserDto {
     displayName: string;
 
     @IsNotEmpty({message: `The user role is mandatory.`})
-    @IsEnum(UserRole, {message : `The user role must be one of these values : "ADMIN", "MEMBER".`})
+    @IsEnum(UserRole, {message : `The user role must be one of these values : "ADMIN", "MEMBER", "MANAGER".`})
     role: UserRole;
 }

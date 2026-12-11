@@ -15,7 +15,7 @@ export class TasksService {
   }
 
   async findAll(): Promise<ResponseTaskDto[]> {
-    return TaskMapper.toResponses(await this.taskRepo.find({order: {title: "ASC"}, relations: {owner: true}}));
+    return TaskMapper.toResponses(await this.taskRepo.find({order: {title: "ASC"}, relations: {owner: true, project: {manager: true}}}));
   }
 
   async findById(id: number): Promise<ResponseTaskDto> {
@@ -27,9 +27,6 @@ export class TasksService {
   }
 
   async create(dto: CreateTaskDto): Promise<ResponseTaskDto> {
-    console.log("SERVICE > TASKS - create");
-    console.log(dto);
-    
     if (!dto.ownerId) {
       throw new BadRequestException(`The ower id is mandatory.`);
     }
@@ -37,23 +34,20 @@ export class TasksService {
     try {
       const task: Task = this.taskRepo.create({
         ...TaskMapper.toEntity(dto),
-        owner: {id: dto.ownerId}
+        owner: {id: dto.ownerId},
+        project: {id: dto.projectId}
      });  // Memory entity
       
      const savedEntity = await this.taskRepo.save(task)
      const completeEntity = await this.getEntityByIdOrFail(savedEntity.id);
 
-      console.log(completeEntity);
       return TaskMapper.toResponse(completeEntity); // Persist into db
     } catch (error) {
-      throw new NotFoundException(`The owner id ${dto.ownerId} was not found or assignment failed.`)
+      throw new NotFoundException(`The owner ${dto.ownerId} or project ${dto.projectId} id was not found or assignment failed.`)
     }
   }
 
   async update(id: number, dto: UpdateTaskDto): Promise<ResponseTaskDto> {
-    console.log("SERVICE > TASKS - update");
-    console.log(dto);
-
     if (!dto.ownerId) {
       throw new BadRequestException(`The ower id is mandatory.`);
     }
@@ -63,7 +57,8 @@ export class TasksService {
     try {
       const updateEntity = this.taskRepo.merge(task, {
         ...dto,
-        owner: {id: dto.ownerId}
+        owner: {id: dto.ownerId},
+        project: {id: dto.projectId}
       });
       
       const savedEntity = await this.taskRepo.save(updateEntity);
@@ -80,7 +75,7 @@ export class TasksService {
   }
 
   private async getEntityByIdOrFail(id: number): Promise<Task> {
-    const entity = await this.taskRepo.findOne({ where: { id }, relations: {owner: true} }).then((entity) => {
+    const entity = await this.taskRepo.findOne({ where: { id }, relations: {owner: true, project: { manager: true}}}).then((entity) => {
       if (!entity) throw new NotFoundException(`Task id ${id} not found.`);
       return entity;
     });

@@ -21,15 +21,11 @@ export class TasksController {
 
   @Post()
   create(@Body() dto: CreateTaskDto): Promise<ResponseTaskDto> {
-    console.log("CONTROLLER > TASKS - POST");
-    console.log(dto);
     return this.tasksService.create(dto);
   }
 
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTaskDto): Promise<ResponseTaskDto> {
-    console.log("CONTROLLER > TASKS - PATCH");
-    console.log(dto);
     return this.tasksService.update(id, dto);
   }
 

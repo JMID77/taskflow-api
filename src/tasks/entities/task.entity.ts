@@ -2,6 +2,7 @@ import { Optional } from "@nestjs/common";
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, RelationId, Unique } from "typeorm";
 import { BaseEntityTrack } from "../../core/database/entity.base";
 import { User } from "../../users/entities/user.entity";
+import { Project } from "../../projects/entities/project.entity";
 
 export enum TaskStatus {
     TODO= "TODO",
@@ -10,10 +11,10 @@ export enum TaskStatus {
 }
 
 @Entity("tasks")
-@Index(['status'])        // index composite
+@Index('IDX_TASKS_STATUS', ['status'])        // index composite
 @Unique(['title'])        // unicité composée
 export class Task extends BaseEntityTrack {
-    @PrimaryGeneratedColumn() 
+    @PrimaryGeneratedColumn({type: 'bigint'}) 
     id: number;
     
     @Column({ type: 'varchar', length: 200 })
@@ -29,10 +30,19 @@ export class Task extends BaseEntityTrack {
     @Column('timestamp', { name: 'due_date', nullable: true })
     dueDate: Date; // le type 'date' est renvoyé sous forme de chaîne "2026-12-31"
 
+    @RelationId((task: Task) => task.project)
+    projectId: number;
+
+    @ManyToOne(() => Project, (project) => project.tasks, {
+        nullable: false,
+        onDelete: 'CASCADE', // Delete on project and delete all tasks linked
+    })
+    @JoinColumn({ name: 'project_id' })
+    project: Project;
 
     @ManyToOne(() => User, (user) => user.tasks, {
         nullable: true,
-        onDelete: 'SET NULL', // si l'utilisateur disparaît, la tâche devient « non attribuée »
+        onDelete: 'SET NULL', // If the user deleted, the task become "No attributed"
     })
     @JoinColumn({ name: 'owner_id' })
     owner: User | null;

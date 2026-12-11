@@ -1,3 +1,4 @@
+import { ProjectMapper } from "../../projects/dto/project.mapper";
 import { UserMapper } from "../../users/dto/user.mapper";
 import { Task } from "../entities/task.entity";
 import { CreateTaskDto } from "./create-task.dto";
@@ -15,8 +16,8 @@ export class TaskMapper {
         entity.status = dto.status;
         entity.dueDate = dto.dueDate;
         entity.ownerId = dto.ownerId;
-        console.log("MAPPER > TASKS - TOENTITY");
-        console.log(entity);
+        entity.projectId = dto.projectId;
+        
         return entity;
     }
 
@@ -31,6 +32,8 @@ export class TaskMapper {
         dto.status = entity.status;
         dto.dueDate = entity.dueDate;
         dto.owner = UserMapper.toResponse(entity.owner);
+        dto.project = ProjectMapper.toResponse(entity.project);
+        dto.project.manager = UserMapper.toResponse(entity.project.manager);
         return dto;
     }
 

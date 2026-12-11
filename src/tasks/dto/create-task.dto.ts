@@ -22,6 +22,10 @@ export class CreateTaskDto {
     @IsDate({message: `The due date must be valid and respect the ISO format (Example: 'YYYY-MM-DD').`})
     dueDate: Date;
 
+    @Expose({name: "project_id"})
+    @IsNumber()
+    projectId: number;
+
     @Expose({name: "owner_id"})
     @IsNumber()
     ownerId: number;

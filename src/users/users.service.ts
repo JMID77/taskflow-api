@@ -17,7 +17,7 @@ export class UsersService {
   }
 
   async findById(id: number): Promise<ResponseUserDto> {
-    const user = await this.getEntityByIdOrFail(id);
+    const user: User = await this.getEntityByIdOrFail(id);
 
     if (!user) throw new NotFoundException(`User id ${id} not found.`);
 
@@ -27,14 +27,14 @@ export class UsersService {
   async create(dto: CreateUserDto): Promise<ResponseUserDto> {
       if (dto.email) {
         const isEmailTaken: boolean = await this.userRepo.existsBy({email: dto.email});
-        if (isEmailTaken) throw new ConflictException({message: `The emaim ${dto.email} is already used.`, field: "email"});
+        if (isEmailTaken) throw new ConflictException({message: `The email '${dto.email}' is already used.`, field: "email"});
       }
       const user: User = this.userRepo.create(UserMapper.toEntity(dto));  // Memory entity
       return UserMapper.toResponse(await this.userRepo.save(user));
   }
 
   async update(id: number, dto: UpdateUserDto): Promise<ResponseUserDto> {
-    const user = await this.getEntityByIdOrFail(id);
+    const user: User = await this.getEntityByIdOrFail(id);
     
     if (!user) throw new NotFoundException(`User id ${id} not found.`);
 

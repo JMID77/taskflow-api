@@ -9,6 +9,8 @@ import { DatabaseCommonModule } from './core/database/database-module';
 import { validate } from './core/env.validation';
 import { UsersModule } from './users/users.module';
 import { User } from './users/entities/user.entity';
+import { ProjectsModule } from './projects/projects.module';
+import { Project } from './projects/entities/project.entity';
 
 @Module({
   imports: [
@@ -28,13 +30,15 @@ import { User } from './users/entities/user.entity';
         port: parseInt(configService.get<string>('DB_PORT') || '5432', 10),
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
-        entities: [Task, User],
+        entities: [Task, User, Project],
         synchronize: configService.get<boolean>('DB_SYNCHRONIZE'),
+        logging: configService.get<boolean>('DB_LOGGING'),
       }),
     }),
     DatabaseCommonModule,
     TasksModule,
-    UsersModule],
+    UsersModule,
+    ProjectsModule],
   controllers: [AppController],
   providers: [AppService],
 })

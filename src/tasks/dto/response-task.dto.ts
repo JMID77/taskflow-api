@@ -1,6 +1,7 @@
 import { Expose, Transform } from "class-transformer";
 import { Task, TaskStatus } from "../entities/task.entity";
 import { ResponseUserDto } from "../../users/dto/response-user.dto";
+import { ResponseProjectDto } from "../../projects/dto/response-project";
 
 
 export class ResponseTaskDto {
@@ -14,4 +15,5 @@ export class ResponseTaskDto {
     dueDate: Date;
     
     owner: ResponseUserDto | null;
+    project: ResponseProjectDto | null;
 }
