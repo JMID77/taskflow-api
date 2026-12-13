@@ -1,22 +1,24 @@
 import { ProjectMapper } from "../../projects/dto/project.mapper";
+import { Project } from "../../projects/entities/project.entity";
 import { UserMapper } from "../../users/dto/user.mapper";
+import { User } from "../../users/entities/user.entity";
 import { Task } from "../entities/task.entity";
 import { CreateTaskDto } from "./create-task.dto";
 import { ResponseTaskDto } from "./response-task.dto";
 
 
 export class TaskMapper {
-     static toEntity(dto: CreateTaskDto): Task {
+     static toEntity_OBSOLETE(dto: CreateTaskDto): Task {
         const entity: Task = new Task();
 
         if (!dto) return entity;
         
         entity.title = dto.title;
-        entity.description = dto.description;
-        entity.status = dto.status;
-        entity.dueDate = dto.dueDate;
-        entity.ownerId = dto.ownerId;
-        entity.projectId = dto.projectId;
+        entity.description = dto.description ?? null;
+        if (dto.status !== undefined) entity.status = dto.status;
+        entity.dueDate = dto.dueDate ?? null;
+        if (dto.ownerId) entity.owner = {id: dto.ownerId} as User;
+        if (dto.projectId) entity.project = {id: dto.projectId} as Project;
         
         return entity;
     }
@@ -28,12 +30,18 @@ export class TaskMapper {
 
         dto.id = entity.id;
         dto.title = entity.title;
-        dto.description = entity.description;
+        dto.description = entity.description ?? "";
         dto.status = entity.status;
-        dto.dueDate = entity.dueDate;
-        dto.owner = UserMapper.toResponse(entity.owner);
-        dto.project = ProjectMapper.toResponse(entity.project);
-        dto.project.manager = UserMapper.toResponse(entity.project.manager);
+        dto.dueDate = entity.dueDate!;
+        dto.owner = entity.owner ? UserMapper.toResponse(entity.owner) : null;
+        if (entity.project) {
+            dto.project = ProjectMapper.toResponse(entity.project);
+            if (entity.project.manager) {
+                dto.project.manager = UserMapper.toResponse(entity.project.manager)
+            }
+        } else {
+            dto.project = null;
+        }
         return dto;
     }
 

@@ -1,4 +1,3 @@
-import { Optional } from "@nestjs/common";
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, RelationId, Unique } from "typeorm";
 import { BaseEntityTrack } from "../../core/database/entity.base";
 import { User } from "../../users/entities/user.entity";
@@ -12,7 +11,8 @@ export enum TaskStatus {
 
 @Entity("tasks")
 @Index('IDX_TASKS_STATUS', ['status'])        // index composite
-@Unique(['title'])        // unicité composée
+@Index('IDX_TASKS_OWNER', ['owner']) 
+@Unique('UQ_TASKS_PROJECT_TITLE', ['project', 'title'])                 // unicité composée
 export class Task extends BaseEntityTrack {
     @PrimaryGeneratedColumn({type: 'bigint'}) 
     id: number;
@@ -21,14 +21,13 @@ export class Task extends BaseEntityTrack {
     title: string;
     
     @Column({ type: 'text', nullable: true })
-    description: string;
+    description: string | null;
     
     @Column({ type: 'enum', enum: TaskStatus, default: TaskStatus.TODO })
     status: TaskStatus;
 
-    @Optional()
-    @Column('timestamp', { name: 'due_date', nullable: true })
-    dueDate: Date; // le type 'date' est renvoyé sous forme de chaîne "2026-12-31"
+    @Column('timestamptz', { name: 'due_date', nullable: true })
+    dueDate: Date | null; // le type 'date' est renvoyé sous forme de chaîne "2026-12-31"
 
     @RelationId((task: Task) => task.project)
     projectId: number;

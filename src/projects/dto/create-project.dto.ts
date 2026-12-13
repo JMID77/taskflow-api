@@ -1,5 +1,5 @@
-import { Expose } from "class-transformer";
-import { IsNotEmpty, IsNumber, IsString, Length } from "class-validator";
+import { Expose, Type } from "class-transformer";
+import { IsInt, IsNotEmpty, IsOptional, IsPositive, IsString, Length, Min } from "class-validator";
 
 export class CreateProjectDto {
     @IsString()
@@ -8,6 +8,10 @@ export class CreateProjectDto {
     name: string;
 
     @Expose({name: "manager_id"})
-    @IsNumber()
-    managerId: number;
+    @IsOptional()
+    @IsInt()
+    @Type(() => Number)
+    @IsPositive()
+    @Min(1)
+    managerId?: number;
 }

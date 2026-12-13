@@ -3,35 +3,44 @@ import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { ResponseTaskDto } from './dto/response-task.dto';
+import { User } from '../users/entities/user.entity';
+import { CurrentUser } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
+import { TaskPolicy } from './policy/task-policy';
+
 
 @Controller('tasks')
 export class TasksController {
-  constructor(private readonly tasksService: TasksService) {}
+  constructor(private readonly tasksService: TasksService) { }
 
-  
+  @Can.Anyone()
   @Get()
-  findAll(): Promise<ResponseTaskDto[]> {
-    return this.tasksService.findAll();
+  findAll(@CurrentUser() user: User): Promise<ResponseTaskDto[]> {
+    return this.tasksService.findAll(user);
   }
 
+  @Can.Anyone()
   @Get(':id')
-  findById(@Param('id', ParseIntPipe) id: number): Promise<ResponseTaskDto> {
-    return this.tasksService.findById(id);
+  findById(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number): Promise<ResponseTaskDto> {
+    return this.tasksService.findById(user, id);
   }
 
+  @Can(TaskPolicy, 'create') // seuls MANAGER (et ADMIN via before) passent
   @Post()
-  create(@Body() dto: CreateTaskDto): Promise<ResponseTaskDto> {
-    return this.tasksService.create(dto);
+  create(@CurrentUser() user: User, @Body() dto: CreateTaskDto): Promise<ResponseTaskDto> {
+    return this.tasksService.create(user, dto);
   }
 
+  @Can.Anyone()
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTaskDto): Promise<ResponseTaskDto> {
-    return this.tasksService.update(id, dto);
+  update(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTaskDto): Promise<ResponseTaskDto> {
+    return this.tasksService.update(user, id, dto);
   }
 
+  @Can.Anyone()
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.tasksService.remove(id);
+  remove(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.tasksService.remove(user, id);
   }
 }

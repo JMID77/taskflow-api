@@ -1,4 +1,5 @@
 import { UserMapper } from "../../users/dto/user.mapper";
+import { User } from "../../users/entities/user.entity";
 import { Project } from "../entities/project.entity";
 import { ProjectsModule } from "../projects.module";
 import { CreateProjectDto } from "./create-project.dto";
@@ -11,7 +12,7 @@ export class ProjectMapper {
         if (!dto) return entity;
 
         entity.name = dto.name;
-        entity.managerId = dto.managerId;
+        if (dto.managerId) entity.manager = { id: dto.managerId } as User;
 
         return entity;
     }

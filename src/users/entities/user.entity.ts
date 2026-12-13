@@ -10,8 +10,8 @@ export enum UserRole {
 }
 
 @Entity('users')
-@Index('IDX_USERS_EMAIL', ['email'])   // index composite
-@Unique(['email'])  // unicité composée
+// @Index('IDX_USERS_EMAIL', ['email'])   // index composite
+// @Unique(['email'])  // unicité composée
 export class User extends BaseEntityTrack {
     @PrimaryGeneratedColumn({type: 'bigint'}) 
     id: number;
@@ -20,18 +20,20 @@ export class User extends BaseEntityTrack {
     email: string;
     
     // select: false => jamais renvoyé sauf demande explicite
-    @Column({ name: 'password_hash', type: 'varchar', select: false })
-    passwordHash: string;
+    @Column({ name: 'password_hash', nullable: true, type: 'varchar', select: false })  // Select=False => avoid the retrieve on SELECT
+    passwordHash: string | null;
 
     @Column({ name: 'display_name', type: 'varchar', length: 100, nullable: true })
     displayName: string | null;
-    
-    
-    @Column({ name: 'display_name2', type: 'varchar', length: 100, nullable: true })
-    displayName2: string | null;
 
     @Column({ type: 'enum', enum: UserRole, default: UserRole.MEMBER })
     role: UserRole;
+
+    @Column({ default: false, name: 'email_verified' })
+    emailVerified: boolean;
+
+    @Column({ type: 'timestamptz', nullable: true, name: 'email_verified_at' })
+    emailVerifiedAt: Date | null;
 
     // Projets dont il est chef de projet
     @OneToMany(() => Project, (project) => project.manager)
@@ -40,5 +42,4 @@ export class User extends BaseEntityTrack {
     // Tâches qui lui sont attribuées
     @OneToMany(() => Task, (task) => task.owner)
     tasks: Task[];
-
 }

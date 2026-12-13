@@ -4,7 +4,7 @@ import { BaseEntity, Column, CreateDateColumn, UpdateDateColumn } from "typeorm"
 export abstract class BaseEntityTrack extends BaseEntity {
     @CreateDateColumn({
         name: 'create_at',
-        type: 'timestamp',
+        type: 'timestamptz',
         nullable: false,
         update: false,
     })
@@ -12,7 +12,7 @@ export abstract class BaseEntityTrack extends BaseEntity {
 
     @UpdateDateColumn({
         name: 'update_at',
-        type: 'timestamp',
+        type: 'timestamptz',
         nullable: false,
     })
     updateAt: Date;

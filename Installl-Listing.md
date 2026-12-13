@@ -12,3 +12,19 @@ $ npm i @nestjs/typeorm typeorm pg
 ```bash
 $ npm i class-validator class-transformer @nestjs/mapped-types
 ```
+
+## Authentification module
+```bash
+$ npm i --save @nestjs/authentication
+```
+
+## Gestion de l'envois de mails
+```Bash
+$ npm install nodemailer
+$ npm install -D @types/nodemailer
+```
+
+## Gestion des autorisations
+```Bash
+$ npm install --save @nestjs/authorization
+```

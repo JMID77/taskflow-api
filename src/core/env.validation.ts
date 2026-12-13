@@ -4,16 +4,20 @@ import { IsEnum, IsNumber, IsString, validateSync } from 'class-validator';
 enum Environment {
   Development = 'DEV',
   Production = 'PROD',
-  Test = 'TEST',
+  Test = 'test',
 }
 
+// Surbase du .env (Variable d'environnement)
 class EnvironmentVariables {
+  // Environnement lancé
   @IsEnum(Environment)
   NODE_ENV: Environment;
 
+  // Port backend
   @IsNumber()
   PORT: number;
 
+  // Accès DB PG
   @IsString()
   DB_HOST: string;
 
@@ -28,6 +32,19 @@ class EnvironmentVariables {
 
   @IsString()
   DB_DATABASE: string;
+
+  // Configurations pour Mailpit (Boite de réception fictive)
+  @IsString()
+  MAIL_HOST: string;
+
+  @IsNumber()
+  MAIL_PORT: number;
+
+  @IsString()
+  MAIL_FROM: string;
+
+  @IsString()
+  APP_URL: string;
 }
 
 export function validate(config: Record<string, any>) {

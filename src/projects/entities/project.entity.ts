@@ -5,7 +5,7 @@ import { BaseEntityTrack } from "../../core/database/entity.base";
 
 @Entity('projects')
 @Index('IDX_PROJECTS_NAME', ['name'])
-@Unique(['name'])
+@Unique('UQ_PROJECTS_MANAGER_NAME', ['manager', 'name'])
 export class Project extends BaseEntityTrack {
     @PrimaryGeneratedColumn({type: 'bigint'})
     id: number;
@@ -13,7 +13,7 @@ export class Project extends BaseEntityTrack {
     @Column({type: 'varchar', length: 250})
     name: string;
 
-    @RelationId((task: Project) => task.manager)
+    @RelationId((project: Project) => project.manager)
     managerId: number;
 
     @ManyToOne(() => User, (user) => user.managedProjects, {

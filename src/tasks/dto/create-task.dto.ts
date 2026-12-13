@@ -1,5 +1,5 @@
-import { IsDate, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Length } from "class-validator";
-import { Task, TaskStatus } from "../entities/task.entity";
+import { IsDate, IsEnum, IsInt, IsNotEmpty, IsOptional, IsPositive, IsString, Length, Min } from "class-validator";
+import { TaskStatus } from "../entities/task.entity";
 import { Expose, Type } from "class-transformer";
 
 export class CreateTaskDto {
@@ -10,24 +10,29 @@ export class CreateTaskDto {
 
     @IsOptional()
     @IsString()
-    description: string;
+    description?: string;
 
-    @IsNotEmpty({message: `The status is mandatory.`})
+    @IsOptional()
     @IsEnum(TaskStatus, {message : `The status must be one of these values : "TODO", "IN_PROGRESS", "DONE".`})
-    status: TaskStatus;
+    status?: TaskStatus;
 
+    @IsOptional()
     @Expose({name: "due_date"})
-    @IsNotEmpty({message: `The due date is mandatory.`})
     @Type(() => Date)
     @IsDate({message: `The due date must be valid and respect the ISO format (Example: 'YYYY-MM-DD').`})
-    dueDate: Date;
+    dueDate?: Date;
 
     @Expose({name: "project_id"})
-    @IsNumber()
+    @IsInt()
+    @Type(() => Number)
+    @Min(1)
     projectId: number;
 
     @Expose({name: "owner_id"})
-    @IsNumber()
+    @IsInt()
+    @Type(() => Number)
+    @IsPositive()
+    @Min(1)
     ownerId: number;
 }
 

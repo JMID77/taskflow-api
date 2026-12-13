@@ -11,7 +11,7 @@ export class UserMapper {
 
         entity.email = dto.email;
         entity.passwordHash = dto.passwordHash;
-        entity.displayName = dto.displayName;
+        entity.displayName = dto.displayName ?? "";
         entity.role = dto.role;
 
         return entity;

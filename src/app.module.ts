@@ -11,6 +11,10 @@ import { UsersModule } from './users/users.module';
 import { User } from './users/entities/user.entity';
 import { ProjectsModule } from './projects/projects.module';
 import { Project } from './projects/entities/project.entity';
+import { AuthModule } from './auth/auth.module';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { AuthToken } from './auth/entity/auth.token';
+import { AuthorizationModule } from '@nestjs/authorization';
 
 @Module({
   imports: [
@@ -30,16 +34,29 @@ import { Project } from './projects/entities/project.entity';
         port: parseInt(configService.get<string>('DB_PORT') || '5432', 10),
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
-        entities: [Task, User, Project],
+        entities: [Task, User, Project, AuthToken],
         synchronize: configService.get<boolean>('DB_SYNCHRONIZE'),
         logging: configService.get<boolean>('DB_LOGGING'),
+        bigNumberStrings: false,  // Eviter que les Bigint ne revienne en STRING depuis PG vers Nest
       }),
     }),
+    AuthenticationModule.forRoot({
+      session: { 
+        absoluteTtl: '14d',   // Max duration for session
+        idleTtl: '3d',         // Max duration without activitate on session
+        cookie: {
+          secure: process.env.NODE_ENV !== 'test',
+        }
+       },
+    }),
+    AuthorizationModule.forRoot(),
     DatabaseCommonModule,
     TasksModule,
     UsersModule,
-    ProjectsModule],
+    ProjectsModule,
+    AuthModule
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

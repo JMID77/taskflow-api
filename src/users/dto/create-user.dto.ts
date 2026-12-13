@@ -13,11 +13,11 @@ export class CreateUserDto {
     @IsNotEmpty({message: `The password is mandatory.`})
     passwordHash: string;
 
-    @Expose({name: "display_name"})
     @IsOptional()
+    @Expose({name: "display_name"})
     @IsString()
     @Length(5, 100, {message: `The display name must be between 5 and 100 characters.`})
-    displayName: string;
+    displayName?: string;
 
     @IsNotEmpty({message: `The user role is mandatory.`})
     @IsEnum(UserRole, {message : `The user role must be one of these values : "ADMIN", "MEMBER", "MANAGER".`})
