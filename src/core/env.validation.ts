@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsNumber, IsString, validateSync } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional, IsString, Matches, validateSync } from 'class-validator';
 
 enum Environment {
   Development = 'DEV',
@@ -45,6 +45,14 @@ class EnvironmentVariables {
 
   @IsString()
   APP_URL: string;
+
+  @IsOptional()
+  @Matches(/^\d+[smhd]$/, { message: 'SESSION_IDLE_TTL doit ressembler à 7d, 12h, 30m ou 45s' })
+  SESSION_IDLE_TTL: string = '7d';
+  
+  @IsOptional()
+  @Matches(/^\d+[smhd]$/, { message: 'SESSION_IDLE_TTL doit ressembler à 14d, 12h, 30m ou 45s' })
+  SESSION_ABSOLUTE_TTL: string = '14d';
 }
 
 export function validate(config: Record<string, any>) {

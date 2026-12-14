@@ -8,11 +8,12 @@ import { AuthToken } from './entity/auth.token';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthTokenService } from './auth.token-service';
 import { MailModule } from '../core/mail/mail-module';
+import { TypeOrmSessionStore } from './typeorm-session.store';
 
 @Module({
     imports: [UsersModule, TypeOrmModule.forFeature([AuthToken]), MailModule],
     controllers: [AuthController, ProfileController],
-    providers: [SessionAuth, CredentialsService, AuthTokenService],
+    providers: [SessionAuth, CredentialsService, AuthTokenService, TypeOrmSessionStore],
     exports: [AuthTokenService, MailModule]
 })
 export class AuthModule {}

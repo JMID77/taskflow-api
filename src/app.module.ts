@@ -15,6 +15,8 @@ import { AuthModule } from './auth/auth.module';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthToken } from './auth/entity/auth.token';
 import { AuthorizationModule } from '@nestjs/authorization';
+import type { Duration } from '@nestjs/authentication';
+import { SessionEntity } from './auth/entity/session-entity';
 
 @Module({
   imports: [
@@ -27,27 +29,30 @@ import { AuthorizationModule } from '@nestjs/authorization';
       // Connexion DB
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
+      useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        database: configService.get<string>('DB_DATABASE'),
-        port: parseInt(configService.get<string>('DB_PORT') || '5432', 10),
-        username: configService.get<string>('DB_USERNAME'),
-        password: configService.get<string>('DB_PASSWORD'),
-        entities: [Task, User, Project, AuthToken],
-        synchronize: configService.get<boolean>('DB_SYNCHRONIZE'),
-        logging: configService.get<boolean>('DB_LOGGING'),
+        host: config.get<string>('DB_HOST'),
+        database: config.get<string>('DB_DATABASE'),
+        port: parseInt(config.get<string>('DB_PORT') || '5432', 10),
+        username: config.get<string>('DB_USERNAME'),
+        password: config.get<string>('DB_PASSWORD'),
+        entities: [Task, User, Project, AuthToken, SessionEntity],  // ** ENTITIES ***
+        synchronize: config.get<boolean>('DB_SYNCHRONIZE'),
+        logging: config.get<boolean>('DB_LOGGING'),
         bigNumberStrings: false,  // Eviter que les Bigint ne revienne en STRING depuis PG vers Nest
       }),
     }),
-    AuthenticationModule.forRoot({
-      session: { 
-        absoluteTtl: '14d',   // Max duration for session
-        idleTtl: '3d',         // Max duration without activitate on session
-        cookie: {
-          secure: process.env.NODE_ENV !== 'test',
-        }
-       },
+    AuthenticationModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        session: {
+          absoluteTtl: config.get<Duration>('SESSION_ABSOLUTE_TTL', '14d'),   // Max duration for session
+          idleTtl: config.get<Duration>('SESSION_IDLE_TTL', '7d'),
+          cookie: {
+            secure: config.get<string>('NODE_ENV') !== 'test',
+          },
+        },
+      }),
     }),
     AuthorizationModule.forRoot(),
     DatabaseCommonModule,
