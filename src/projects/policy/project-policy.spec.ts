@@ -1,10 +1,6 @@
-import { Project } from "../../src/projects/entities/project.entity";
-import { ProjectPolicy } from "../../src/projects/policy/project-policy";
-import { UserRole, User } from "../../src/users/entities/user.entity";
-
-/*
->> npm run test:e2e -- project/project-policy
-*/
+import { Project } from '../entities/project.entity';
+import { ProjectPolicy } from './project-policy';
+import { UserRole, User } from '../../users/entities/user.entity';
 
 describe('ProjectPolicy', () => {
   const policy = new ProjectPolicy();
@@ -14,24 +10,24 @@ describe('ProjectPolicy', () => {
   const member = { id: 4, role: UserRole.MEMBER } as User;
   const projectOfA = { managerId: 2, manager: { id: 2 } } as unknown as Project;
 
-  it('l’admin passe avant toutes les règles', () => {
+  it('lets an admin bypass the individual rules', () => {
     expect(policy.before(admin)).toBe(true);
     expect(policy.before(managerA)).toBeUndefined();
   });
 
-  it('seul le chef accède à son projet', () => {
+  it('allows only the project manager to access that project', () => {
     expect(policy.view(managerA, projectOfA)).toBe(true);
     expect(policy.view(managerB, projectOfA)).toBe(false);
     expect(policy.update(member, projectOfA)).toBe(false);
   });
 
-  it('seuls les MANAGER créent un projet', () => {
+  it('allows only managers to create projects', () => {
     expect(policy.create(managerA)).toBe(true);
     expect(policy.create(member)).toBe(false);
     expect(policy.create(null)).toBe(false);
   });
 
-  it('personne d’autre que l’admin ne choisit un chef ni ne voit tout', () => {
+  it('does not let non-admins assign managers or view all projects', () => {
     expect(policy.assignManager(managerA)).toBe(false);
     expect(policy.viewAll(managerA)).toBe(false);
   });

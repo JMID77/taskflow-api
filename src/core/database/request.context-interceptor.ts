@@ -1,23 +1,21 @@
-import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common'
-import { Observable } from 'rxjs';
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { RequestContext } from './request.context';
-
 
 @Injectable()
 export class RequestContextInterceptor implements NestInterceptor {
-    constructor(private readonly context: RequestContext) {}
+    constructor(private readonly context: RequestContext) { }
 
-    intercept(context: ExecutionContext, next: CallHandler<any>): Observable<any> | Promise<Observable<any>> {
-        const req = context.switchToHttp().getRequest();
-        
-        return new Observable((subscriber) => {
-            this.context.run(() => {
-                if (req.user) {
-                    this.context.set('userId', req.user.id);
-                }
+    intercept(context: ExecutionContext, next: CallHandler) {
+        const req = context.switchToHttp().getRequest<{ user?: { id: number | string } }>();
 
-                next.handle().subscribe(subscriber);
-            });
-        });
+        if (req.user) {
+            const userId = Number(req.user.id);
+            if (!Number.isSafeInteger(userId) || userId <= 0) {
+                throw new Error('Authenticated user id is invalid for audit context');
+            }
+            this.context.set('userId', userId);
+        }
+
+        return next.handle();
     }
 }

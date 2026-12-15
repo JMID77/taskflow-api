@@ -3,6 +3,7 @@ import { EntitySubscriberInterface, EventSubscriber, InsertEvent, UpdateEvent, D
 import { BaseEntityTrack } from './entity.base';
 import { RequestContext } from './request.context';
 
+const SYSTEM_ACTOR_ID = 0;
 
 @Injectable()
 @EventSubscriber()
@@ -16,16 +17,16 @@ export class AuditSubscriberService implements EntitySubscriberInterface<BaseEnt
     }
 
     beforeInsert(event: InsertEvent<BaseEntityTrack>): Promise<any> | void {
-        const userId = this.context.get<number>('userId');
+        const userId = this.context.get('userId') ?? SYSTEM_ACTOR_ID;
 
         if (event.entity) {
-            event.entity.createBy = userId ?? 0;
-            event.entity.updateBy = userId ?? 0;
+            event.entity.createBy = userId;
+            event.entity.updateBy = userId;
         }
     }
 
     beforeUpdate(event: UpdateEvent<BaseEntityTrack>): Promise<any> | void {
-        const userId = this.context.get<number>('userId');
+        const userId = this.context.get('userId') ?? SYSTEM_ACTOR_ID;
 
         if (event.entity) {
             event.entity.updateBy = userId;

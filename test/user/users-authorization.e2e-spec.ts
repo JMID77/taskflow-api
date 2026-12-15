@@ -77,4 +77,45 @@ describe('Utilisateurs : autorisation', () => {
     expect(roles.has(UserRole.MEMBER)).toBe(true);
     await admin.get(`${api}/${managerUser.id}`).expect(200);
   });
+
+  it('attribue les écritures HTTP au bon utilisateur', async () => {
+    const secondAdmin = await createUser(app, UserRole.ADMIN, 'audit-updater');
+    users.push(secondAdmin);
+    const secondAdminAgent = await loginAs(app, secondAdmin);
+    const created = await admin.post(api).send({
+      email: `audit-target-${Date.now()}@example.com`,
+      password_hash: 'AuditPassword123!',
+      role: UserRole.MEMBER,
+      display_name: 'Audit Target',
+    }).expect(201);
+    const targetId = Number(created.body.id);
+    const afterInsert = await userRepo.findOneByOrFail({ id: targetId });
+    users.push(afterInsert);
+
+    expect(afterInsert.createBy).toBe(Number(adminUser.id));
+    expect(afterInsert.updateBy).toBe(Number(adminUser.id));
+
+    await secondAdminAgent.patch(`${api}/${targetId}`)
+      .send({ display_name: 'Updated Target' })
+      .expect(200);
+
+    const afterUpdate = await userRepo.findOneByOrFail({ id: targetId });
+    expect(afterUpdate.createBy).toBe(Number(adminUser.id));
+    expect(afterUpdate.updateBy).toBe(Number(secondAdmin.id));
+  });
+
+  it('utilise l’acteur système hors contexte HTTP', async () => {
+    const systemUser = await createUser(app, UserRole.MEMBER, 'audit-system');
+    users.push(systemUser);
+    expect(systemUser.createBy).toBe(0);
+    expect(systemUser.updateBy).toBe(0);
+
+    systemUser.displayName = 'Updated outside request';
+    await userRepo.save(systemUser);
+
+    const updated = await userRepo.findOneByOrFail({ id: systemUser.id });
+    expect(updated.updateBy).toBe(0);
+
+    users.push(updated);
+  });
 });

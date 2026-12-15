@@ -37,8 +37,8 @@ import { SessionEntity } from './auth/entity/session-entity';
         username: config.get<string>('DB_USERNAME'),
         password: config.get<string>('DB_PASSWORD'),
         entities: [Task, User, Project, AuthToken, SessionEntity],  // ** ENTITIES ***
-        synchronize: config.get<boolean>('DB_SYNCHRONIZE'),
-        logging: config.get<boolean>('DB_LOGGING'),
+        synchronize: config.get<string>('DB_SYNCHRONIZE') === 'true',
+        logging: config.get<string>('DB_LOGGING') === 'true',
         bigNumberStrings: false,  // Eviter que les Bigint ne revienne en STRING depuis PG vers Nest
       }),
     }),

@@ -33,11 +33,52 @@ services:
         condition: service_healthy
 
   mailpit:
-      image: axllent/mailpit
-      container_name: taskflow-mailpit
-      ports:
-        - "1025:1025"   # SMTP : là où ton API enverra les mails
-        - "8025:8025"   # interface web : là où tu les liras
+    image: axllent/mailpit
+    container_name: taskflow-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  api:
+    build:
+      context: .
+      target: runtime
+    container_name: taskflow-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: DEV
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env}
+      DB_SYNCHRONIZE: ${DB_SYNCHRONIZE:-true}
+      DB_LOGGING: ${DB_LOGGING:-false}
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM: "${MAIL_FROM:-Taskflow <no-reply@taskflow.local>}"
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      SESSION_IDLE_TTL: ${SESSION_IDLE_TTL:-7d}
+      SESSION_TOUCH_INTERVAL: ${SESSION_TOUCH_INTERVAL:-1m}
+      SESSION_ABSOLUTE_TTL: ${SESSION_ABSOLUTE_TTL:-14d}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('node:http').get('http://127.0.0.1:3000/api/v1/health', response => process.exit(response.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
 
 
 volumes:

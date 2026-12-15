@@ -28,3 +28,8 @@ $ npm install -D @types/nodemailer
 ```Bash
 $ npm install --save @nestjs/authorization
 ```
+
+## Documentation de l'API (OpenAPI / Swagger)
+```bash
+$ npm install @nestjs/swagger@^12.1.3
+```

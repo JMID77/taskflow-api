@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString, Matches, validateSync } from 'class-validator';
+import { IsEnum, IsIn, IsNumber, IsOptional, IsString, Matches, validateSync } from 'class-validator';
 
 enum Environment {
   Development = 'DEV',
@@ -32,6 +32,12 @@ class EnvironmentVariables {
 
   @IsString()
   DB_DATABASE: string;
+
+  @IsIn(['true', 'false'])
+  DB_SYNCHRONIZE = 'false';
+
+  @IsIn(['true', 'false'])
+  DB_LOGGING = 'false';
 
   // Configurations pour Mailpit (Boite de réception fictive)
   @IsString()

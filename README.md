@@ -47,8 +47,8 @@ $ npm run start:prod
 ## Run tests
 
 ```bash
-# unit tests
-$ npm run test
+# unit tests (also available as `npm test`)
+$ npm run test:unit
 
 # e2e tests
 $ npm run test:e2e
@@ -56,6 +56,29 @@ $ npm run test:e2e
 # test coverage
 $ npm run test:cov
 ```
+
+## Run with Docker Compose
+
+Copy `.env.example` to `.env`, replace the sample credentials, then start the
+development stack:
+
+```bash
+$ docker compose up --build
+```
+
+The API is available at `http://localhost:3000`; PostgreSQL, pgAdmin, and Mailpit
+are development services. The Compose API service enables TypeORM synchronization
+by default for local development. Do not enable it in production. For production,
+build the `Dockerfile` image and provide database, SMTP, public `APP_URL`, and
+session settings through the deployment platform's environment/secrets. Run
+`npm run migration:run:prod` against the compiled image only after verifying the
+migrations for the target database.
+
+## API documentation
+
+Start the application and open `http://localhost:3000/docs` (or use the configured `PORT`).
+The OpenAPI JSON document is available at `/docs-json`. Protected endpoints use the
+HTTP-only session cookie created by `POST /api/v1/auth/sign-in`.
 
 ## Deployment
 

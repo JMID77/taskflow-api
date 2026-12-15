@@ -33,6 +33,10 @@ export class UsersService {
     return UserMapper.toResponse(userFound);
   }
 
+  async findForAuthentication(id: number): Promise<User | null> {
+    return this.userRepo.findOne({where: {id}});
+  }
+
   async create(dto: CreateUserDto): Promise<ResponseUserDto> {
     if (dto.email) {
       const isEmailTaken: boolean = await this.userRepo.existsBy({ email: dto.email });

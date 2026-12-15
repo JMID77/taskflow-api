@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import * as dotenv from 'dotenv';
+import { join } from 'node:path';
 import { DataSource } from 'typeorm';
 
 
@@ -13,6 +14,6 @@ export default new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  entities: ['src/**/*.entity.ts'],
-  migrations: ['src/migrations/*.ts'],
+  entities: [join(__dirname, '../../**/*.entity{.ts,.js}')],
+  migrations: [join(__dirname, '../../migrations/*{.ts,.js}')],
 });

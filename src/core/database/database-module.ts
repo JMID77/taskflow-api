@@ -1,8 +1,9 @@
 import { Global, Module } from "@nestjs/common";
-import { APP_INTERCEPTOR } from "@nestjs/core";
+import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { AuditSubscriberService } from "./audit-subscriber.track";
 import { RequestContext } from "./request.context";
 import { RequestContextInterceptor } from "./request.context-interceptor";
+import { HttpExceptionFilter } from "../http/http-exception.filter";
 
 @Global()
 @Module({
@@ -13,7 +14,11 @@ import { RequestContextInterceptor } from "./request.context-interceptor";
         {
             provide: APP_INTERCEPTOR,
             useClass: RequestContextInterceptor
-        }
+        },
+        {
+            provide: APP_FILTER,
+            useClass: HttpExceptionFilter,
+        },
     ],
     exports: [
         RequestContext,
