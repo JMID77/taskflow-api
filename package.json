@@ -23,7 +23,7 @@
     "typeorm": "typeorm-ts-node-commonjs",
     "migration:generate": "npm run typeorm -- migration:generate -d src/core/database/data-source.ts src/migrations/Init",
     "migration:run": "npm run typeorm -- migration:run -d src/core/database/data-source.ts",
-    "migration:run:prod": "typeorm migration:run -d dist/core/database/data-source.js",
+    "migration:run:prod": "node dist/core/database/run-migrations.js",
     "migration:revert": "npm run typeorm -- migration:revert -d src/core/database/data-source.ts"
   },
   "dependencies": {

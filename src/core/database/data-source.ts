@@ -2,6 +2,11 @@ import 'dotenv/config';
 import * as dotenv from 'dotenv';
 import { join } from 'node:path';
 import { DataSource } from 'typeorm';
+import { Task } from '../../tasks/entities/task.entity';
+import { User } from '../../users/entities/user.entity';
+import { Project } from '../../projects/entities/project.entity';
+import { AuthToken } from '../../auth/entity/auth.token';
+import { SessionEntity } from '../../auth/entity/session-entity';
 
 
 // Charge manuellement le fichier .env uniquement pour l'exécution du CLI TypeORM
@@ -14,6 +19,6 @@ export default new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  entities: [join(__dirname, '../../**/*.entity{.ts,.js}')],
+  entities: [Task, User, Project, AuthToken, SessionEntity],
   migrations: [join(__dirname, '../../migrations/*{.ts,.js}')],
 });
