@@ -48,6 +48,7 @@ import { SessionEntity } from './auth/entity/session-entity';
         session: {
           absoluteTtl: config.get<Duration>('SESSION_ABSOLUTE_TTL', '14d'),   // Max duration for session
           idleTtl: config.get<Duration>('SESSION_IDLE_TTL', '7d'),
+          touchInterval: config.get<Duration>('SESSION_TOUCH_INTERVAL', '1m'),
           cookie: {
             secure: config.get<string>('NODE_ENV') !== 'test',
           },

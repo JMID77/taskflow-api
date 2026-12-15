@@ -49,6 +49,10 @@ class EnvironmentVariables {
   @IsOptional()
   @Matches(/^\d+[smhd]$/, { message: 'SESSION_IDLE_TTL doit ressembler à 7d, 12h, 30m ou 45s' })
   SESSION_IDLE_TTL: string = '7d';
+
+  @IsOptional()
+  @Matches(/^\d+[smhd]$/, { message: 'SESSION_TOUCH_INTERVAL doit ressembler à 1m ou 30s' })
+  SESSION_TOUCH_INTERVAL: string = '1m';
   
   @IsOptional()
   @Matches(/^\d+[smhd]$/, { message: 'SESSION_IDLE_TTL doit ressembler à 14d, 12h, 30m ou 45s' })

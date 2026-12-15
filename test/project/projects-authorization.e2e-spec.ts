@@ -176,7 +176,7 @@ describe('Tâches : autorisation', () => {
     expect(asManager.body.owner).toBeNull();
     await admin.get(`${api}/${id}`).expect(200);
     await memberA.get(`${api}/${id}`).expect(404);
-    await orphanAgent.get(`${api}/${id}`).expect(404);   // session encore ouverte ou refusée : voir note ci-dessous
+    await orphanAgent.get(`${api}/${id}`).expect(401);
   });
 
   // --- suppression ---
