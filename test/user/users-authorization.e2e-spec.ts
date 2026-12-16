@@ -46,7 +46,11 @@ describe('Utilisateurs : autorisation', () => {
   it('un MEMBER n’a accès à rien', async () => {
     await member.get(api).expect(403);
     await member.get(`${api}/${memberUser.id}`).expect(403);
-    await member.post(api).send({}).expect(403);
+    await member.post(api).send({
+      email: `member-create-${Date.now()}@example.com`,
+      password_hash: 'ValidPassword123!',
+      role: UserRole.MEMBER,
+    }).expect(403);
     await member.patch(`${api}/${memberUser.id}`).send({}).expect(403);
     await member.delete(`${api}/${memberUser.id}`).expect(403);
   });
@@ -64,17 +68,21 @@ describe('Utilisateurs : autorisation', () => {
   });
 
   it('un MANAGER ne crée, ne modifie, ne supprime personne', async () => {
-    await manager.post(api).send({}).expect(403);
+    await manager.post(api).send({
+      email: `manager-create-${Date.now()}@example.com`,
+      password_hash: 'ValidPassword123!',
+      role: UserRole.MEMBER,
+    }).expect(403);
     await manager.patch(`${api}/${memberUser.id}`).send({}).expect(403);
     await manager.delete(`${api}/${memberUser.id}`).expect(403);
   });
 
-  it('l’admin voit tous les rôles', async () => {
+  it('l’OWNER voit tous les rôles de son organisation', async () => {
     const res = await admin.get(api).expect(200);
     const roles = new Set(res.body.map((u: any) => u.role));
-    expect(roles.has(UserRole.ADMIN)).toBe(true);
-    expect(roles.has(UserRole.MANAGER)).toBe(true);
-    expect(roles.has(UserRole.MEMBER)).toBe(true);
+    expect(roles.has('OWNER')).toBe(true);
+    expect(roles.has('MANAGER')).toBe(true);
+    expect(roles.has('MEMBER')).toBe(true);
     await admin.get(`${api}/${managerUser.id}`).expect(200);
   });
 

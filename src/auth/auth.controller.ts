@@ -20,7 +20,7 @@ import {
 } from '@nestjs/swagger';
 import { ApiErrorResponseDto, AuthUserResponseDto, MessageResponseDto } from '../core/http/openapi-response.dto';
 
-@Public() // les deux routes sont ouvertes à tous
+@Public()
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, ParseIntPipe, Headers } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
@@ -6,8 +6,8 @@ import { ResponseTaskDto } from './dto/response-task.dto';
 import { User } from '../users/entities/user.entity';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
-import { TaskPolicy } from './policy/task-policy';
 import {
+  ApiHeader,
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCookieAuth,
@@ -27,6 +27,11 @@ import { ApiErrorResponseDto } from '../core/http/openapi-response.dto';
 
 @ApiTags('Tasks')
 @ApiCookieAuth('session-cookie')
+@ApiHeader({
+  name: 'x-organization-id',
+  required: false,
+  description: 'Required when the account belongs to more than one organization.',
+})
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) { }
@@ -37,8 +42,11 @@ export class TasksController {
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
   @Can.Anyone()
   @Get()
-  findAll(@CurrentUser() user: User): Promise<ResponseTaskDto[]> {
-    return this.tasksService.findAll(user);
+  findAll(
+    @CurrentUser() user: User,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<ResponseTaskDto[]> {
+    return this.tasksService.findAll(user, organizationId);
   }
 
   @ApiOperation({ summary: 'Get a task by ID.' })
@@ -50,8 +58,12 @@ export class TasksController {
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
   @Can.Anyone()
   @Get(':id')
-  findById(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number): Promise<ResponseTaskDto> {
-    return this.tasksService.findById(user, id);
+  findById(
+    @CurrentUser() user: User,
+    @Param('id', ParseIntPipe) id: number,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<ResponseTaskDto> {
+    return this.tasksService.findById(user, id, organizationId);
   }
 
   @ApiOperation({ summary: 'Create a task.' })
@@ -62,10 +74,14 @@ export class TasksController {
   @ApiNotFoundResponse({ type: ApiErrorResponseDto })
   @ApiConflictResponse({ type: ApiErrorResponseDto })
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
-  @Can(TaskPolicy, 'create') // seuls MANAGER (et ADMIN via before) passent
+  @Can.Anyone()
   @Post()
-  create(@CurrentUser() user: User, @Body() dto: CreateTaskDto): Promise<ResponseTaskDto> {
-    return this.tasksService.create(user, dto);
+  create(
+    @CurrentUser() user: User,
+    @Body() dto: CreateTaskDto,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<ResponseTaskDto> {
+    return this.tasksService.create(user, dto, organizationId);
   }
 
   @ApiOperation({ summary: 'Update a task.' })
@@ -78,8 +94,13 @@ export class TasksController {
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
   @Can.Anyone()
   @Patch(':id')
-  update(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTaskDto): Promise<ResponseTaskDto> {
-    return this.tasksService.update(user, id, dto);
+  update(
+    @CurrentUser() user: User,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateTaskDto,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<ResponseTaskDto> {
+    return this.tasksService.update(user, id, dto, organizationId);
   }
 
   @ApiOperation({ summary: 'Delete a task.' })
@@ -92,7 +113,11 @@ export class TasksController {
   @Can.Anyone()
   @Delete(':id')
   @HttpCode(204)
-  remove(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.tasksService.remove(user, id);
+  remove(
+    @CurrentUser() user: User,
+    @Param('id', ParseIntPipe) id: number,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<void> {
+    return this.tasksService.remove(user, id, organizationId);
   }
 }

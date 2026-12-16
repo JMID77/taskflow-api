@@ -17,6 +17,7 @@ describe('Vérification de l’email (parcours complet)', () => {
 
   const email = `test-flow-${Date.now()}@example.com`;
   const password = 'Password123!'; // adapte aux règles de ton SignUpDto
+  const displayName = 'Test Flow User';
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -40,10 +41,12 @@ describe('Vérification de l’email (parcours complet)', () => {
   it('l’inscription réussit sans ouvrir de session', async () => {
     const res = await request(app.getHttpServer())
       .post('/api/v1/auth/sign-up')
-      .send({ email, password })
+      .send({ email, password, displayName })
       .expect(201);
     expect(res.body.emailVerified).toBe(false);
     expect(res.headers['set-cookie']).toBeUndefined();
+    const user = await userRepo.findOneByOrFail({ email });
+    expect(user.displayName).toBe(displayName);
   });
 
   it('la connexion est refusée tant que l’email n’est pas vérifié', async () => {

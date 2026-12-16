@@ -1,17 +1,19 @@
 import { Project } from '../entities/project.entity';
 import { ProjectPolicy } from './project-policy';
-import { UserRole, User } from '../../users/entities/user.entity';
+import { UserRole, User, UserSystemRole } from '../../users/entities/user.entity';
 
 describe('ProjectPolicy', () => {
   const policy = new ProjectPolicy();
   const admin = { id: 1, role: UserRole.ADMIN } as User;
+  const system = { id: 5, role: UserRole.MEMBER, systemRole: UserSystemRole.SYSTEM } as User;
   const managerA = { id: 2, role: UserRole.MANAGER } as User;
   const managerB = { id: 3, role: UserRole.MANAGER } as User;
   const member = { id: 4, role: UserRole.MEMBER } as User;
   const projectOfA = { managerId: 2, manager: { id: 2 } } as unknown as Project;
 
-  it('lets an admin bypass the individual rules', () => {
-    expect(policy.before(admin)).toBe(true);
+  it('lets a SYSTEM user bypass the individual rules', () => {
+    expect(policy.before(system)).toBe(true);
+    expect(policy.before(admin)).toBeUndefined();
     expect(policy.before(managerA)).toBeUndefined();
   });
 

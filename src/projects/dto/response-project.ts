@@ -8,6 +8,12 @@ export class ResponseProjectDto {
     @ApiProperty({ example: 'Website redesign' })
     name: string;
 
+    @ApiProperty({ type: String, example: '8' })
+    organizationId: string;
+
     @ApiProperty({ type: () => ResponseUserDto, nullable: true })
     manager: ResponseUserDto | null;
+
+    @ApiProperty({ type: () => ResponseUserDto, isArray: true })
+    members: ResponseUserDto[];
 }

@@ -1,7 +1,6 @@
 import { UserMapper } from "../../users/dto/user.mapper";
 import { User } from "../../users/entities/user.entity";
 import { Project } from "../entities/project.entity";
-import { ProjectsModule } from "../projects.module";
 import { CreateProjectDto } from "./create-project.dto";
 import { ResponseProjectDto } from "./response-project";
 
@@ -24,7 +23,19 @@ export class ProjectMapper {
 
         dto.id = entity.id;
         dto.name = entity.name;
-        dto.manager = UserMapper.toResponse(entity.manager);
+        dto.organizationId = String(entity.organization?.id ?? entity.organizationId);
+        const managerMembership = entity.manager?.organizationMemberships?.find(
+            (membership) => Number(membership.organization?.id) === Number(entity.organization?.id),
+        );
+        dto.manager = UserMapper.toResponse(entity.manager, managerMembership?.role);
+        dto.members = (entity.members ?? [])
+            .map(({ user }) => {
+                const membership = user.organizationMemberships?.find(
+                    (item) => Number(item.organization?.id) === Number(entity.organization?.id),
+                );
+                return UserMapper.toResponse(user, membership?.role);
+            })
+            .sort((left, right) => left.email.localeCompare(right.email));
 
         return dto;
     }

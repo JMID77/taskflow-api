@@ -1,6 +1,7 @@
 import { User } from "../entities/user.entity";
 import { CreateUserDto } from "./create-user.dto";
 import { ResponseUserDto } from "./response-user.dto";
+import { OrganizationRole } from "../../organizations/entities/organization-membership.entity";
 
 
 export class UserMapper {
@@ -17,7 +18,7 @@ export class UserMapper {
         return entity;
     }
 
-    static toResponse(entity: User | null): ResponseUserDto {
+    static toResponse(entity: User | null, organizationRole?: OrganizationRole): ResponseUserDto {
         const dto: ResponseUserDto = new ResponseUserDto();
 
         if (!entity) return dto;
@@ -25,7 +26,7 @@ export class UserMapper {
         dto.id = entity.id;
         dto.email = entity.email;
         dto.displayName = entity.displayName ?? '';
-        dto.role = entity.role;
+        dto.role = organizationRole ?? entity.role;
 
         return dto;
     }

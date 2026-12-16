@@ -1,13 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe, Headers } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ResponseProjectDto } from './dto/response-project';
+import { CreateProjectMemberDto } from './dto/create-project-member.dto';
 import { Can } from '@nestjs/authorization';
 import { CurrentUser } from '@nestjs/authentication';
 import { User } from '../users/entities/user.entity';
-import { ProjectPolicy } from './policy/project-policy';
 import {
+  ApiHeader,
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCookieAuth,
@@ -27,6 +28,11 @@ import { ApiErrorResponseDto } from '../core/http/openapi-response.dto';
 
 @ApiTags('Projects')
 @ApiCookieAuth('session-cookie')
+@ApiHeader({
+  name: 'x-organization-id',
+  required: false,
+  description: 'Required when the account belongs to more than one organization.',
+})
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) { }
@@ -37,8 +43,11 @@ export class ProjectsController {
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
   @Can.Anyone()
   @Get()
-  findAll(@CurrentUser() user: User): Promise<ResponseProjectDto[]> {
-    return this.projectsService.findAll(user);
+  findAll(
+    @CurrentUser() user: User,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<ResponseProjectDto[]> {
+    return this.projectsService.findAll(user, organizationId);
   }
 
   @ApiOperation({ summary: 'Get a project by ID.' })
@@ -50,8 +59,12 @@ export class ProjectsController {
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
   @Can.Anyone()
   @Get(':id')
-  findOne(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number): Promise<ResponseProjectDto> {
-    return this.projectsService.findById(user, id);
+  findOne(
+    @CurrentUser() user: User,
+    @Param('id', ParseIntPipe) id: number,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<ResponseProjectDto> {
+    return this.projectsService.findById(user, id, organizationId);
   }
 
   @ApiOperation({ summary: 'Create a project.' })
@@ -62,10 +75,33 @@ export class ProjectsController {
   @ApiNotFoundResponse({ type: ApiErrorResponseDto })
   @ApiConflictResponse({ type: ApiErrorResponseDto })
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
-  @Can(ProjectPolicy, 'create') // seuls MANAGER (et ADMIN via before) passent
+  @Can.Anyone()
   @Post()
-  create(@CurrentUser() user: User, @Body() dto: CreateProjectDto): Promise<ResponseProjectDto> {
-    return this.projectsService.create(user, dto);
+  create(
+    @CurrentUser() user: User,
+    @Body() dto: CreateProjectDto,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<ResponseProjectDto> {
+    return this.projectsService.create(user, dto, organizationId);
+  }
+
+  @ApiOperation({ summary: 'Add an organization MEMBER to a project.' })
+  @ApiCreatedResponse({ description: 'Project membership created.' })
+  @ApiBadRequestResponse({ type: ApiErrorResponseDto })
+  @ApiForbiddenResponse({ type: ApiErrorResponseDto })
+  @ApiNotFoundResponse({ type: ApiErrorResponseDto })
+  @ApiConflictResponse({ type: ApiErrorResponseDto })
+  @ApiUnauthorizedResponse({ type: ApiErrorResponseDto })
+  @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
+  @Can.Anyone()
+  @Post(':id/members')
+  addMember(
+    @CurrentUser() user: User,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateProjectMemberDto,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<{ projectId: string; userId: string }> {
+    return this.projectsService.addMember(user, id, dto, organizationId);
   }
 
   @ApiOperation({ summary: 'Update a project.' })
@@ -78,8 +114,13 @@ export class ProjectsController {
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
   @Can.Anyone()
   @Patch(':id')
-  update(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProjectDto): Promise<ResponseProjectDto> {
-    return this.projectsService.update(user, id, dto);
+  update(
+    @CurrentUser() user: User,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateProjectDto,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<ResponseProjectDto> {
+    return this.projectsService.update(user, id, dto, organizationId);
   }
 
   @ApiOperation({ summary: 'Delete a project.' })
@@ -91,7 +132,11 @@ export class ProjectsController {
   @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
   @Can.Anyone()
   @Delete(':id')
-  remove(@CurrentUser() user: User, @Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.projectsService.remove(user, id);
+  remove(
+    @CurrentUser() user: User,
+    @Param('id', ParseIntPipe) id: number,
+    @Headers('x-organization-id') organizationId?: string,
+  ): Promise<void> {
+    return this.projectsService.remove(user, id, organizationId);
   }
 }

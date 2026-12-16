@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="theme-toggle-button"
+  [attr.aria-label]="'Thème actuel : ' + theme.preferenceLabel() + '. Changer de thème.'"
+  title="Changer de thème"
+  (click)="theme.cyclePreference()"
+>
+  <span class="theme-icon" aria-hidden="true">{{ theme.isDark() ? '☀' : '☾' }}</span>
+  <span>{{ theme.preferenceLabel() }}</span>
+</button>

@@ -2,11 +2,18 @@ import { Column, Entity, Index, OneToMany, PrimaryGeneratedColumn, Unique } from
 import { BaseEntityTrack } from "../../core/database/entity.base";
 import { Task } from "../../tasks/entities/task.entity";
 import { Project } from "../../projects/entities/project.entity";
+import { OrganizationMembership } from "../../organizations/entities/organization-membership.entity";
+import { ProjectMember } from "../../projects/entities/project-member.entity";
 
 export enum UserRole {
   ADMIN = 'ADMIN',
   MEMBER = 'MEMBER',
   MANAGER='MANAGER',
+}
+
+export enum UserSystemRole {
+    USER = 'USER',
+    SYSTEM = 'SYSTEM',
 }
 
 @Entity('users')
@@ -29,6 +36,9 @@ export class User extends BaseEntityTrack {
     @Column({ type: 'enum', enum: UserRole, default: UserRole.MEMBER })
     role: UserRole;
 
+    @Column({ type: 'enum', enum: UserSystemRole, default: UserSystemRole.USER, name: 'system_role' })
+    systemRole: UserSystemRole = UserSystemRole.USER;
+
     @Column({ default: false, name: 'email_verified' })
     emailVerified: boolean;
 
@@ -42,4 +52,10 @@ export class User extends BaseEntityTrack {
     // Tâches qui lui sont attribuées
     @OneToMany(() => Task, (task) => task.owner)
     tasks: Task[];
+
+    @OneToMany(() => OrganizationMembership, (membership) => membership.user)
+    organizationMemberships: OrganizationMembership[];
+
+    @OneToMany(() => ProjectMember, (membership) => membership.user)
+    projectMemberships: ProjectMember[];
 }

@@ -33,7 +33,12 @@ export class TaskMapper {
         dto.description = entity.description ?? "";
         dto.status = entity.status;
         dto.dueDate = entity.dueDate!;
-        dto.owner = entity.owner ? UserMapper.toResponse(entity.owner) : null;
+        const ownerMembership = entity.owner?.organizationMemberships?.find(
+            (membership) => Number(membership.organization?.id) === Number(entity.project?.organization?.id),
+        );
+        dto.owner = entity.owner
+            ? UserMapper.toResponse(entity.owner, ownerMembership?.role)
+            : null;
         if (entity.project) {
             dto.project = ProjectMapper.toResponse(entity.project);
             if (entity.project.manager) {

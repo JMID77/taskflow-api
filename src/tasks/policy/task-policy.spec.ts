@@ -1,6 +1,6 @@
 import { Task } from '../entities/task.entity';
 import { TaskPolicy } from './task-policy';
-import { UserRole, User } from '../../users/entities/user.entity';
+import { UserRole, User, UserSystemRole } from '../../users/entities/user.entity';
 
 const user = (id: number | string, role: UserRole) => ({ id, role }) as unknown as User;
 const task = (managerId: number | string, ownerId: number | string | null) =>
@@ -13,6 +13,7 @@ describe('TaskPolicy', () => {
   const policy = new TaskPolicy();
 
   const admin = user(1, UserRole.ADMIN);
+  const system = { id: 6, role: UserRole.MEMBER, systemRole: UserSystemRole.SYSTEM } as User;
   const manager = user(2, UserRole.MANAGER);
   const otherManager = user(3, UserRole.MANAGER);
   const member = user(4, UserRole.MEMBER);
@@ -22,7 +23,10 @@ describe('TaskPolicy', () => {
   const unassignedTask = task(2, null);
 
   describe('before', () => {
-    it('allows admins', () => expect(policy.before(admin)).toBe(true));
+    it('allows SYSTEM users', () => {
+      expect(policy.before(system)).toBe(true);
+      expect(policy.before(admin)).toBeUndefined();
+    });
     it('leaves other roles to the policy rules', () => {
       expect(policy.before(manager)).toBeUndefined();
       expect(policy.before(member)).toBeUndefined();

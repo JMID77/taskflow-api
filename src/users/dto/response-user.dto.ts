@@ -1,4 +1,5 @@
 import { UserRole } from "../entities/user.entity";
+import { OrganizationRole } from "../../organizations/entities/organization-membership.entity";
 import { Expose } from "class-transformer";
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -13,6 +14,13 @@ export class ResponseUserDto {
     @Expose({name: 'display_name'})
     displayName: string;
 
-    @ApiProperty({ enum: UserRole, enumName: 'UserRole', example: UserRole.MEMBER })
-    role: UserRole;
+    @ApiProperty({
+        oneOf: [
+            { type: 'string', enum: Object.values(OrganizationRole) },
+            { type: 'string', enum: Object.values(UserRole) },
+            { type: 'string', enum: ['SYSTEM'] },
+        ],
+        example: OrganizationRole.MEMBER,
+    })
+    role: OrganizationRole | UserRole | 'SYSTEM';
 }

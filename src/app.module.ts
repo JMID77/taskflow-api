@@ -17,6 +17,11 @@ import { AuthToken } from './auth/entity/auth.token';
 import { AuthorizationModule } from '@nestjs/authorization';
 import type { Duration } from '@nestjs/authentication';
 import { SessionEntity } from './auth/entity/session-entity';
+import { Organization } from './organizations/entities/organization.entity';
+import { OrganizationMembership } from './organizations/entities/organization-membership.entity';
+import { OrganizationInvitation } from './organizations/entities/organization-invitation.entity';
+import { ProjectMember } from './projects/entities/project-member.entity';
+import { OrganizationsModule } from './organizations/organizations.module';
 
 @Module({
   imports: [
@@ -36,7 +41,17 @@ import { SessionEntity } from './auth/entity/session-entity';
         port: parseInt(config.get<string>('DB_PORT') || '5432', 10),
         username: config.get<string>('DB_USERNAME'),
         password: config.get<string>('DB_PASSWORD'),
-        entities: [Task, User, Project, AuthToken, SessionEntity],  // ** ENTITIES ***
+        entities: [
+          Task,
+          User,
+          Project,
+          AuthToken,
+          SessionEntity,
+          Organization,
+          OrganizationMembership,
+          OrganizationInvitation,
+          ProjectMember,
+        ],
         synchronize: config.get<string>('DB_SYNCHRONIZE') === 'true',
         logging: config.get<string>('DB_LOGGING') === 'true',
         bigNumberStrings: false,  // Eviter que les Bigint ne revienne en STRING depuis PG vers Nest
@@ -57,6 +72,7 @@ import { SessionEntity } from './auth/entity/session-entity';
     }),
     AuthorizationModule.forRoot(),
     DatabaseCommonModule,
+    OrganizationsModule,
     TasksModule,
     UsersModule,
     ProjectsModule,

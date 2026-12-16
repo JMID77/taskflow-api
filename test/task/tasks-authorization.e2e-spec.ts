@@ -5,6 +5,7 @@ import { Repository, In } from "typeorm";
 import { AppModule } from "../../src/app.module";
 import { setupApp } from "../../src/app.setup";
 import { Project } from "../../src/projects/entities/project.entity";
+import { ProjectMember } from "../../src/projects/entities/project-member.entity";
 import { User, UserRole } from "../../src/users/entities/user.entity";
 import { createUser, loginAs } from "../helpers/users";
 import * as request from 'supertest';
@@ -18,6 +19,7 @@ type Agent = ReturnType<typeof request.agent>;
 describe('Tâches : autorisation', () => {
   let app: INestApplication;
   let projectRepo: Repository<Project>;
+  let projectMemberRepo: Repository<ProjectMember>;
   let userRepo: Repository<User>;
   let users: User[];
   let admin: Agent, managerA: Agent, managerB: Agent, memberA: Agent, memberB: Agent;
@@ -36,6 +38,7 @@ describe('Tâches : autorisation', () => {
     setupApp(app);
     await app.init();
     projectRepo = app.get(getRepositoryToken(Project));
+    projectMemberRepo = app.get(getRepositoryToken(ProjectMember));
     userRepo = app.get(getRepositoryToken(User));
 
     const [uAdmin, uMgrA, uMgrB, uMemA, uMemB] = await Promise.all([
@@ -152,8 +155,20 @@ describe('Tâches : autorisation', () => {
     managerB.patch(`${api}/${taskId}`).send({ status: 'TODO' }).expect(404));
 
   it('le chef du projet réattribue la tâche, mais seulement à un MEMBER', async () => {
+    expect(
+      await projectMemberRepo.existsBy({
+        project: { id: projectAId },
+        user: { id: memberBUser.id },
+      }),
+    ).toBe(false);
     const res = await managerA.patch(`${api}/${taskId}`).send({ owner_id: Number(memberBUser.id) }).expect(200);
     expect(Number(res.body.owner.id)).toBe(Number(memberBUser.id));
+    expect(
+      await projectMemberRepo.existsBy({
+        project: { id: projectAId },
+        user: { id: memberBUser.id },
+      }),
+    ).toBe(true);
     await managerA.patch(`${api}/${taskId}`).send({ owner_id: Number(managerAUser.id) }).expect(400);
     await managerA.patch(`${api}/${taskId}`).send({ owner_id: Number(memberAUser.id) }).expect(200); // remise en état
   });

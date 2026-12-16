@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.theme-toggle {
+  position: fixed;
+  z-index: 1000;
+  top: 1rem;
+  right: 1rem;
+}

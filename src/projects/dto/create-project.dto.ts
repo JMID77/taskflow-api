@@ -9,7 +9,7 @@ export class CreateProjectDto {
     @Length(5, 250, {message: `The name must be between 5 and 250 characters.`})
     name: string;
 
-    @ApiPropertyOptional({ name: 'manager_id', type: Number, minimum: 1, example: 42, description: 'Required for admins; managers are assigned as the project manager automatically.' })
+    @ApiPropertyOptional({ name: 'manager_id', type: Number, minimum: 1, example: 42, description: 'Required for organization owners; managers are assigned as the project manager automatically.' })
     @Expose({name: "manager_id"})
     @IsOptional()
     @IsInt()

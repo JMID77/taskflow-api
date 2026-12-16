@@ -77,6 +77,10 @@ describe('Validation des entrées', () => {
 
     expect(document.info.title).toBe('Taskflow API');
     expect(document.paths['/api/v1/auth/sign-in'].post).toBeDefined();
+    expect(document.paths['/api/v1/auth/sign-out'].post).toBeDefined();
+    expect(document.paths['/api/v1/auth/forgot-password'].post).toBeDefined();
+    expect(document.paths['/api/v1/auth/reset-password'].post).toBeDefined();
+    expect(document.components.schemas.SignUpDto.properties.displayName).toBeDefined();
     expect(document.paths['/api/v1/tasks'].post.requestBody.content['application/json'].schema.$ref)
       .toBe('#/components/schemas/CreateTaskDto');
     expect(document.paths['/api/v1/tasks/{id}'].delete.responses['400']).toBeDefined();

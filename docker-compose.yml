@@ -59,6 +59,7 @@ services:
       MAIL_PORT: 1025
       MAIL_FROM: "${MAIL_FROM:-Taskflow <no-reply@taskflow.local>}"
       APP_URL: ${APP_URL:-http://localhost:3000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
       SESSION_IDLE_TTL: ${SESSION_IDLE_TTL:-7d}
       SESSION_TOUCH_INTERVAL: ${SESSION_TOUCH_INTERVAL:-1m}
       SESSION_ABSOLUTE_TTL: ${SESSION_ABSOLUTE_TTL:-14d}

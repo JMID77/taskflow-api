@@ -1,0 +1,258 @@
+<main class="projects-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ESPACE DE TRAVAIL</p>
+      <h1>Projets</h1>
+      <p class="page-description">
+        Retrouvez les projets que vous gérez et les personnes qui en sont responsables.
+      </p>
+    </div>
+    @if (canManageProjects()) {
+      <button class="primary-button" type="button" (click)="startCreate()" [disabled]="isSaving()">
+        Nouveau projet
+      </button>
+    }
+  </header>
+
+  @if (successMessage()) {
+    <p class="success-message" role="status">{{ successMessage() }}</p>
+  }
+
+  @if (!canManageProjects()) {
+    <section class="notice-card" role="status">
+      <h2>Accès réservé</h2>
+      <p>
+        La consultation et la gestion des projets sont réservées aux propriétaires et aux
+        gestionnaires.
+      </p>
+    </section>
+  } @else {
+    @if (isOwner() && managersError()) {
+      <p class="error-message" role="alert">
+        {{ managersError() }}
+        <button class="inline-button" type="button" (click)="loadManagers()">Réessayer</button>
+      </p>
+    }
+
+    @if (formMode()) {
+      <section class="form-card" aria-labelledby="project-form-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">{{ formMode() === 'create' ? 'NOUVEAU' : 'MODIFICATION' }}</p>
+            <h2 id="project-form-heading">
+              {{ formMode() === 'create' ? 'Créer un projet' : 'Modifier le projet' }}
+            </h2>
+          </div>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submitForm()" novalidate>
+          <label for="project-name">Nom du projet</label>
+          <input
+            id="project-name"
+            type="text"
+            formControlName="name"
+            maxlength="250"
+            autocomplete="off"
+            placeholder="Ex. Refonte du site web"
+            [attr.aria-invalid]="showNameError()"
+            [attr.aria-describedby]="showNameError() ? 'project-name-error' : null"
+          />
+          @if (showNameError()) {
+            <span class="field-error" id="project-name-error">
+              @if (form.controls.name.hasError('required')) {
+                Le nom du projet est obligatoire.
+              } @else if (form.controls.name.hasError('minlength')) {
+                Le nom doit contenir au moins 5 caractères.
+              } @else if (form.controls.name.hasError('maxlength')) {
+                Le nom ne peut pas dépasser 250 caractères.
+              }
+            </span>
+          }
+
+          @if (isOwner()) {
+            <label for="project-manager">Gestionnaire</label>
+            @if (isLoadingManagers()) {
+              <p class="field-hint" role="status">Chargement des gestionnaires…</p>
+            } @else if (managers().length > 0) {
+              <select
+                id="project-manager"
+                formControlName="managerId"
+                [attr.aria-invalid]="showManagerError()"
+                [attr.aria-describedby]="showManagerError() ? 'project-manager-error' : null"
+              >
+                <option [ngValue]="null">Choisir un gestionnaire</option>
+                @for (manager of managers(); track manager.id) {
+                  <option [ngValue]="managerIdValue(manager)">
+                    {{ manager.displayName || manager.email }} — {{ manager.email }}
+                  </option>
+                }
+              </select>
+            } @else {
+              <p class="field-hint">
+                Aucun gestionnaire n’est disponible.
+                <a class="inline-button" routerLink="/users">Inviter un gestionnaire</a>
+              </p>
+            }
+            @if (showManagerError()) {
+              <span class="field-error" id="project-manager-error">
+                Sélectionnez un gestionnaire.
+              </span>
+            }
+          }
+
+          @if (formError()) {
+            <p class="error-message" role="alert">{{ formError() }}</p>
+          }
+
+          <div class="form-actions">
+            <button
+              class="secondary-button"
+              type="button"
+              (click)="cancelForm()"
+              [disabled]="isSaving()"
+            >
+              Annuler
+            </button>
+            <button
+              class="primary-button"
+              type="submit"
+              [disabled]="isSaving() || form.invalid || (isOwner() && isLoadingManagers())"
+            >
+              {{ isSaving() ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    } @else if (selectedProject(); as project) {
+      <section class="detail-card" aria-labelledby="project-detail-heading">
+        <button class="back-button" type="button" (click)="closeDetails()">
+          <span aria-hidden="true">←</span> Retour aux projets
+        </button>
+
+        @if (isLoadingDetails()) {
+          <p class="loading-message" role="status">Chargement du projet…</p>
+        } @else if (detailsError()) {
+          <p class="error-message" role="alert">{{ detailsError() }}</p>
+          <button class="secondary-button" type="button" (click)="openProject(project)">
+            Réessayer
+          </button>
+        } @else {
+          <div class="detail-heading">
+            <div>
+              <p class="eyebrow">DÉTAIL DU PROJET</p>
+              <h2 id="project-detail-heading">{{ project.name }}</h2>
+            </div>
+            <span class="project-id">#{{ project.id }}</span>
+          </div>
+
+          <dl class="project-metadata">
+            <div>
+              <dt>Gestionnaire</dt>
+              <dd>{{ getManagerLabel(project.manager) }}</dd>
+            </div>
+          </dl>
+
+          <section class="project-members" aria-labelledby="project-members-heading">
+            <h3 id="project-members-heading">Membres rattachés</h3>
+            @if (project.members?.length) {
+              <div class="members-table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Nom</th>
+                      <th scope="col">Adresse e-mail</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (member of project.members; track member.id) {
+                      <tr>
+                        <td>{{ member.displayName || '—' }}</td>
+                        <td>{{ member.email }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="empty-members">Aucun membre n’est encore rattaché à ce projet.</p>
+            }
+          </section>
+
+          @if (deleteError()) {
+            <p class="error-message" role="alert">{{ deleteError() }}</p>
+          }
+
+          @if (isDeleteConfirmationOpen()) {
+            <div class="delete-confirmation" role="group" aria-labelledby="delete-project-heading">
+              <p id="delete-project-heading">Confirmer la suppression de ce projet ?</p>
+              <div class="form-actions">
+                <button
+                  class="secondary-button"
+                  type="button"
+                  (click)="cancelDelete()"
+                  [disabled]="isDeleting()"
+                >
+                  Annuler
+                </button>
+                <button
+                  class="danger-button"
+                  type="button"
+                  (click)="confirmDelete()"
+                  [disabled]="isDeleting()"
+                >
+                  {{ isDeleting() ? 'Suppression…' : 'Confirmer la suppression' }}
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="form-actions">
+              <button class="secondary-button" type="button" (click)="startEdit()">Modifier</button>
+              <button class="danger-button" type="button" (click)="requestDelete()">
+                Supprimer
+              </button>
+            </div>
+          }
+        }
+      </section>
+    } @else if (isLoadingProjects()) {
+      <p class="loading-message" role="status">Chargement des projets…</p>
+    } @else if (projectsError()) {
+      <div class="error-message" role="alert">
+        <span>{{ projectsError() }}</span>
+        <button class="inline-button" type="button" (click)="loadProjects()">Réessayer</button>
+      </div>
+    } @else if (projects().length > 0) {
+      <section class="project-list" aria-label="Liste des projets">
+        @for (project of projects(); track project.id) {
+          <article class="project-card">
+            <div>
+              <h2>
+                <button class="project-open" type="button" (click)="openProject(project)">
+                  {{ project.name }}
+                </button>
+              </h2>
+              <p class="project-manager">Gestionnaire · {{ getManagerLabel(project.manager) }}</p>
+            </div>
+            <button class="secondary-button" type="button" (click)="openProject(project)">
+              Détails
+            </button>
+          </article>
+        }
+      </section>
+    } @else {
+      <section class="notice-card">
+        <h2>Aucun projet pour le moment</h2>
+        <p>
+          @if (isOwner()) {
+            Créez un projet et attribuez-le à un gestionnaire.
+          } @else {
+            Créez votre premier projet pour commencer à organiser le travail de votre équipe.
+          }
+        </p>
+        <button class="primary-button" type="button" (click)="startCreate()">
+          Créer un projet
+        </button>
+      </section>
+    }
+  }
+</main>

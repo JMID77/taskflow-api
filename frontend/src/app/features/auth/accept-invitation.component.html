@@ -1,0 +1,78 @@
+<main class="account-page">
+  <a class="brand account-brand" routerLink="/login" aria-label="Taskflow">
+    <span class="brand-mark" aria-hidden="true">t</span>
+    <span>taskflow</span>
+  </a>
+
+  <section class="account-card">
+    <p class="eyebrow">INVITATION TASKFLOW</p>
+    @if (isLoading()) {
+      <h2>Vérification de l’invitation</h2>
+      <p class="subtitle">Nous validons votre lien…</p>
+    } @else if (acceptedInvitation(); as invitation) {
+      <h2>Invitation acceptée</h2>
+      <p class="form-success" role="status">
+        {{ invitation.email }} a maintenant accès à l’organisation. Connectez-vous pour continuer.
+      </p>
+      <a class="text-link" routerLink="/login">Se connecter</a>
+    } @else if (needsAccountSetup()) {
+      <h2>Créez votre compte</h2>
+      <p class="subtitle">
+        Choisissez un mot de passe pour accepter l’invitation et rejoindre l’organisation.
+      </p>
+      <form [formGroup]="form" (ngSubmit)="createAccountAndAccept()" novalidate>
+        <label for="display-name">Nom affiché <span>(facultatif)</span></label>
+        <input
+          id="display-name"
+          type="text"
+          formControlName="displayName"
+          autocomplete="name"
+          maxlength="100"
+          placeholder="Votre nom"
+          [attr.aria-invalid]="
+            form.controls.displayName.touched && form.controls.displayName.invalid
+          "
+        />
+        @if (form.controls.displayName.touched && form.controls.displayName.hasError('minlength')) {
+          <span class="field-error">Saisissez au moins 5 caractères.</span>
+        }
+        @if (form.controls.displayName.touched && form.controls.displayName.hasError('maxlength')) {
+          <span class="field-error">Le nom ne peut pas dépasser 100 caractères.</span>
+        }
+
+        <label for="invitation-password">Mot de passe</label>
+        <input
+          id="invitation-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          minlength="12"
+          maxlength="128"
+          placeholder="12 caractères minimum"
+          [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="field-error">
+            Le mot de passe doit contenir entre 12 et 128 caractères.
+          </span>
+        }
+
+        @if (errorMessage()) {
+          <p class="form-error" role="alert">{{ errorMessage() }}</p>
+        }
+        <button type="submit" [disabled]="isLoading()">
+          {{ isLoading() ? 'Création du compte…' : 'Créer le compte et accepter' }}
+          @if (!isLoading()) {
+            <span aria-hidden="true">→</span>
+          }
+        </button>
+      </form>
+    } @else {
+      <h2>Invitation impossible</h2>
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      <a class="text-link" routerLink="/login">Retour à la connexion</a>
+    }
+  </section>
+
+  <p class="copyright">© Taskflow · Organisez le travail, simplement.</p>
+</main>

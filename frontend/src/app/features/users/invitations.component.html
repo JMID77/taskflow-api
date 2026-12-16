@@ -1,0 +1,164 @@
+<main class="invitations-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ORGANISATION · {{ activeOrganization()?.name }}</p>
+      <h1>Invitations</h1>
+      <p class="page-description">
+        Invitez des gestionnaires ou des membres dans l’organisation, puis rattachez les membres
+        aux projets concernés.
+      </p>
+    </div>
+  </header>
+
+  @if (!canInviteOrganizationMembers() && !canManageProjectMembers()) {
+    <section class="notice-card" role="status">
+      <h2>Accès réservé</h2>
+      <p>Les invitations sont réservées aux propriétaires et aux gestionnaires.</p>
+    </section>
+  } @else {
+    @if (canInviteOrganizationMembers()) {
+      <section class="invitation-card" aria-labelledby="organization-invitation-heading">
+        <p class="eyebrow">ACCÈS À L’ORGANISATION</p>
+        <h2 id="organization-invitation-heading">
+          {{ canInviteManagers() ? 'Inviter un gestionnaire ou un membre' : 'Inviter un membre' }}
+        </h2>
+        <p class="card-description">
+          Un membre invité rejoint l’organisation sans être automatiquement rattaché à un projet.
+          L’invitation sera envoyée par e-mail.
+        </p>
+
+        <form [formGroup]="organizationForm" (ngSubmit)="sendOrganizationInvitation()" novalidate>
+          <label for="organization-invite-email">Adresse e-mail</label>
+          <input
+            id="organization-invite-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="personne@exemple.fr"
+            [attr.aria-invalid]="
+              organizationForm.controls.email.touched && organizationForm.controls.email.invalid
+            "
+          />
+          @if (
+            organizationForm.controls.email.touched &&
+            organizationForm.controls.email.hasError('required')
+          ) {
+            <span class="field-error">L’adresse e-mail est obligatoire.</span>
+          } @else if (
+            organizationForm.controls.email.touched &&
+            organizationForm.controls.email.hasError('email')
+          ) {
+            <span class="field-error">Saisissez une adresse e-mail valide.</span>
+          }
+
+          @if (canInviteManagers()) {
+            <label for="organization-invite-role">Rôle dans l’organisation</label>
+            <select id="organization-invite-role" formControlName="role">
+              <option value="MANAGER">Gestionnaire</option>
+              <option value="MEMBER">Membre</option>
+            </select>
+          }
+
+          @if (organizationInvitationError()) {
+            <p class="error-message" role="alert">{{ organizationInvitationError() }}</p>
+          }
+          @if (organizationInvitationSuccess()) {
+            <p class="success-message" role="status">{{ organizationInvitationSuccess() }}</p>
+          }
+
+          <button
+            class="primary-button"
+            type="submit"
+            [disabled]="isSendingOrganizationInvitation() || organizationForm.invalid"
+          >
+            {{ isSendingOrganizationInvitation() ? 'Envoi…' : 'Envoyer l’invitation' }}
+          </button>
+        </form>
+      </section>
+    }
+
+    @if (canManageProjectMembers()) {
+      <section class="invitation-card" aria-labelledby="project-member-heading">
+        <p class="eyebrow">ACCÈS À UN PROJET</p>
+        <h2 id="project-member-heading">Rattacher un membre à un projet</h2>
+        <p class="card-description">
+          Le membre doit déjà appartenir à l’organisation. Un gestionnaire ne peut rattacher des
+          membres qu’à ses propres projets.
+        </p>
+
+        @if (isLoadingProjects() || isLoadingMembers()) {
+          <p class="loading-message" role="status">Chargement des projets et des membres…</p>
+        } @else if (projectsError()) {
+          <p class="error-message" role="alert">
+            {{ projectsError() }}
+            <button class="inline-button" type="button" (click)="loadProjects()">Réessayer</button>
+          </p>
+        } @else if (membersError()) {
+          <p class="error-message" role="alert">
+            {{ membersError() }}
+            <button class="inline-button" type="button" (click)="loadMembers()">Réessayer</button>
+          </p>
+        } @else if (projects().length === 0) {
+          <p class="notice-message">
+            Aucun projet disponible. Créez un projet ou demandez à un OWNER de vous en affecter un.
+          </p>
+        } @else if (members().length === 0) {
+          <p class="notice-message">Aucun membre n’a encore rejoint cette organisation.</p>
+        } @else {
+          <form [formGroup]="projectForm" (ngSubmit)="addProjectMember()" novalidate>
+            <label for="project-invite-project">Projet</label>
+            <select
+              id="project-invite-project"
+              formControlName="projectId"
+              [attr.aria-invalid]="
+                projectForm.controls.projectId.touched && projectForm.controls.projectId.invalid
+              "
+            >
+              <option value="">Choisir un projet</option>
+              @for (project of projects(); track project.id) {
+                <option [value]="project.id">{{ project.name }}</option>
+              }
+            </select>
+
+            <label for="project-member-user">Membre de l’organisation</label>
+            <select
+              id="project-member-user"
+              formControlName="memberId"
+              [attr.aria-invalid]="
+                projectForm.controls.memberId.touched && projectForm.controls.memberId.invalid
+              "
+            >
+              <option value="">Choisir un membre</option>
+              @for (member of members(); track member.id) {
+                <option [value]="member.id">
+                  {{ member.displayName || member.email }} — {{ member.email }}
+                </option>
+              }
+            </select>
+            @if (
+              projectForm.controls.memberId.touched &&
+              projectForm.controls.memberId.hasError('required')
+            ) {
+              <span class="field-error">Sélectionnez un membre de l’organisation.</span>
+            }
+
+            @if (projectMemberError()) {
+              <p class="error-message" role="alert">{{ projectMemberError() }}</p>
+            }
+            @if (projectMemberSuccess()) {
+              <p class="success-message" role="status">{{ projectMemberSuccess() }}</p>
+            }
+
+            <button
+              class="primary-button"
+              type="submit"
+              [disabled]="isAddingProjectMember() || projectForm.invalid"
+            >
+              {{ isAddingProjectMember() ? 'Rattachement…' : 'Rattacher au projet' }}
+            </button>
+          </form>
+        }
+      </section>
+    }
+  }
+</main>

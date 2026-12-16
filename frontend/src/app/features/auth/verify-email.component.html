@@ -1,0 +1,26 @@
+<main class="account-page">
+  <a class="brand account-brand" routerLink="/login" aria-label="Taskflow">
+    <span class="brand-mark" aria-hidden="true">t</span>
+    <span>taskflow</span>
+  </a>
+
+  <section class="account-card">
+    <p class="eyebrow">VÉRIFICATION DE L'ADRESSE</p>
+    @if (isLoading()) {
+      <h2>Vérification en cours</h2>
+      <p class="subtitle">Nous confirmons votre adresse e-mail…</p>
+    } @else if (isVerified()) {
+      <h2>Adresse vérifiée</h2>
+      <p class="form-success" role="status">
+        Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.
+      </p>
+      <a class="text-link" routerLink="/login">Se connecter</a>
+    } @else {
+      <h2>Vérification impossible</h2>
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      <a class="text-link" routerLink="/resend-verification">Demander un nouveau lien</a>
+    }
+  </section>
+
+  <p class="copyright">© Taskflow · Organisez le travail, simplement.</p>
+</main>

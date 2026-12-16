@@ -17,6 +17,13 @@ export class ProfileController {
     @ApiInternalServerErrorResponse({ type: ApiErrorResponseDto })
     @Get('me')
     me(@CurrentUser() user: User) {
-        return { id: String(user.id), email: user.email, emailVerified: user.emailVerified };
+        return {
+            id: String(user.id),
+            email: user.email,
+            displayName: user.displayName ?? null,
+            emailVerified: user.emailVerified,
+            role: user.role,
+            systemRole: user.systemRole,
+        };
     }
 }

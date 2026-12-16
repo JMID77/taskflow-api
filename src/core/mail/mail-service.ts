@@ -16,7 +16,8 @@ export class MailService {
     }
 
     async sendVerificationEmail(to: string, token: string): Promise<void> {
-        const url = `${this.config.get<string>('APP_URL')}/api/v1/auth/verify-email?token=${token}`;
+        const frontendUrl = this.frontendUrl();
+        const url = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}`;
         await this.transporter.sendMail({
             from: this.config.get<string>('MAIL_FROM'),
             to,
@@ -28,8 +29,8 @@ export class MailService {
     }
 
     async sendPasswordResetEmail(to: string, token: string): Promise<void> {
-        // Pas encore de front : ce lien est un emplacement. En dev, copie le jeton dans Mailpit et appelle POST /auth/reset-password.
-        const url = `${this.config.get<string>('APP_URL')}/reset-password?token=${token}`;
+        const frontendUrl = this.frontendUrl();
+        const url = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
         await this.transporter.sendMail({
             from: this.config.get<string>('MAIL_FROM'),
             to,
@@ -39,5 +40,48 @@ export class MailService {
          <p><a href="${url}">Choisir un nouveau mot de passe</a> (valable 1 h)</p>
          <p>Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>`,
         });
+    }
+
+    async sendOrganizationInvitationEmail(
+        to: string,
+        token: string,
+        organizationName: string,
+        role: string,
+    ): Promise<void> {
+        const url = `${this.frontendUrl()}/accept-invitation?token=${encodeURIComponent(token)}`;
+        const message = `Vous avez été invité à rejoindre l’organisation « ${organizationName} » avec le rôle ${role}.`;
+        await this.sendInvitationEmail(to, url, message);
+    }
+
+    async sendProjectInvitationEmail(
+        to: string,
+        token: string,
+        organizationName: string,
+        projectName: string,
+    ): Promise<void> {
+        const url = `${this.frontendUrl()}/accept-invitation?token=${encodeURIComponent(token)}`;
+        const message = `Vous avez été invité à rejoindre le projet « ${projectName} » de l’organisation « ${organizationName} ».`;
+        await this.sendInvitationEmail(to, url, message);
+    }
+
+    private async sendInvitationEmail(to: string, url: string, message: string): Promise<void> {
+        const escapedMessage = message
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+        await this.transporter.sendMail({
+            from: this.config.get<string>('MAIL_FROM'),
+            to,
+            subject: 'Invitation à rejoindre Taskflow',
+            text: `${message}\n\nAcceptez l’invitation avant 7 jours en ouvrant ce lien :\n${url}`,
+            html: `<p>${escapedMessage}</p>
+             <p><a href="${url}">Accepter l’invitation</a> (valable 7 jours)</p>`,
+        });
+    }
+
+    private frontendUrl(): string {
+        return this.config.get<string>('FRONTEND_URL', 'http://localhost:4200').replace(/\/$/, '');
     }
 }

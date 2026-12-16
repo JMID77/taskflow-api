@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.theme-toggle-button {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.theme-toggle-button:hover {
+  border-color: var(--color-border-strong);
+}
+
+.theme-toggle-button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.theme-icon {
+  color: var(--color-accent);
+  font-size: 1rem;
+}

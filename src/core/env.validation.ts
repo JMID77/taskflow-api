@@ -53,6 +53,10 @@ class EnvironmentVariables {
   APP_URL: string;
 
   @IsOptional()
+  @IsString()
+  FRONTEND_URL = 'http://localhost:4200';
+
+  @IsOptional()
   @Matches(/^\d+[smhd]$/, { message: 'SESSION_IDLE_TTL doit ressembler à 7d, 12h, 30m ou 45s' })
   SESSION_IDLE_TTL: string = '7d';
 

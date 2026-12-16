@@ -20,6 +20,7 @@ describe('environment validation', () => {
 
     expect(config.DB_SYNCHRONIZE).toBe('false');
     expect(config.DB_LOGGING).toBe('false');
+    expect(config.FRONTEND_URL).toBe('http://localhost:4200');
   });
 
   it('accepts explicit boolean strings and rejects invalid values', () => {

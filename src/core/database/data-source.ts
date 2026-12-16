@@ -7,6 +7,10 @@ import { User } from '../../users/entities/user.entity';
 import { Project } from '../../projects/entities/project.entity';
 import { AuthToken } from '../../auth/entity/auth.token';
 import { SessionEntity } from '../../auth/entity/session-entity';
+import { Organization } from '../../organizations/entities/organization.entity';
+import { OrganizationMembership } from '../../organizations/entities/organization-membership.entity';
+import { OrganizationInvitation } from '../../organizations/entities/organization-invitation.entity';
+import { ProjectMember } from '../../projects/entities/project-member.entity';
 
 
 // Charge manuellement le fichier .env uniquement pour l'exécution du CLI TypeORM
@@ -19,6 +23,16 @@ export default new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  entities: [Task, User, Project, AuthToken, SessionEntity],
+  entities: [
+    Task,
+    User,
+    Project,
+    AuthToken,
+    SessionEntity,
+    Organization,
+    OrganizationMembership,
+    OrganizationInvitation,
+    ProjectMember,
+  ],
   migrations: [join(__dirname, '../../migrations/*{.ts,.js}')],
 });

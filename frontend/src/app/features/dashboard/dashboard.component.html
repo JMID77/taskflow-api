@@ -1,0 +1,32 @@
+<div class="dashboard">
+  <section class="welcome" aria-labelledby="welcome-heading">
+    <p class="eyebrow">{{ content().eyebrow }}</p>
+    <h1 id="welcome-heading">
+      @if (user()?.displayName; as displayName) {
+        Bonjour {{ displayName }}<span> !</span>
+      } @else {
+        Bienvenue dans votre espace<span>.</span>
+      }
+    </h1>
+    <p class="intro">{{ content().description }}</p>
+    @if (user(); as currentUser) {
+      <p class="account-email">
+        Connecté avec <strong>{{ currentUser.email }}</strong>
+      </p>
+      @if (!currentUser.emailVerified) {
+        <p class="verification" role="status">
+          Votre adresse e-mail n'est pas encore vérifiée. Consultez le lien reçu par e-mail pour
+          activer votre compte.
+        </p>
+      }
+    }
+  </section>
+
+  <section class="next-step" aria-labelledby="next-step-heading">
+    <span class="step-icon" aria-hidden="true">↗</span>
+    <div>
+      <h2 id="next-step-heading">{{ content().nextTitle }}</h2>
+      <p>{{ content().nextDescription }}</p>
+    </div>
+  </section>
+</div>

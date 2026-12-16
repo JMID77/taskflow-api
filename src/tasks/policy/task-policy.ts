@@ -1,12 +1,12 @@
 import { Policy, type PolicyBefore } from '@nestjs/authorization';
 import { Task } from '../entities/task.entity';
-import { User, UserRole } from '../../users/entities/user.entity';
+import { User, UserRole, UserSystemRole } from '../../users/entities/user.entity';
 import { isProjectManager, isAssignee } from './task-rules';
 
 @Policy()
 export class TaskPolicy implements PolicyBefore<User> {
   before(user: User | null) {
-    if (user?.role === UserRole.ADMIN) {
+    if (user?.systemRole === UserSystemRole.SYSTEM) {
       return true;
     }
   }

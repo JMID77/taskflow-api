@@ -5,12 +5,17 @@ import { TasksController } from './tasks.controller';
 import { Task } from './entities/task.entity';
 import { User } from '../users/entities/user.entity';
 import { Project } from '../projects/entities/project.entity';
-import { TaskPolicy } from './policy/task-policy';
+import { OrganizationMembership } from '../organizations/entities/organization-membership.entity';
+import { OrganizationsModule } from '../organizations/organizations.module';
+import { ProjectMember } from '../projects/entities/project-member.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Task, User, Project])],
+  imports: [
+    TypeOrmModule.forFeature([Task, User, Project, OrganizationMembership, ProjectMember]),
+    OrganizationsModule,
+  ],
   controllers: [TasksController],
-  providers: [TasksService, TaskPolicy],
+  providers: [TasksService],
   exports: [TasksService],
 })
 export class TasksModule {}

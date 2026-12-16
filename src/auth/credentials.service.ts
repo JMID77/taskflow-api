@@ -31,6 +31,7 @@ export class CredentialsService {
     const user = this.usersRepository.create({
       email,
       passwordHash: await this.passwordHasher.hash(dto.password),
+      displayName: dto.displayName?.trim() || null,
     });
     const savedEntity = await this.usersRepository.save(user);
     await this.sendVerification(savedEntity);
@@ -41,7 +42,15 @@ export class CredentialsService {
   async verify(rawEmail: string, password: string) {
     const user = await this.usersRepository.findOne({
       where: { email: normalizeEmail(rawEmail) },
-      select: { id: true, email: true, emailVerified: true, passwordHash: true }, // select: false => à demander explicitement
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        emailVerified: true,
+        role: true,
+        systemRole: true,
+        passwordHash: true,
+      },
     });
 
     // Sans compte, verify() compare à un faux hash : le temps de réponse ne révèle pas quels emails existent
@@ -64,7 +73,14 @@ export class CredentialsService {
   // Jamais l'entity ni le hash vers le controller. Adapte à ta convention de mapper/DTO de réponse.
   // String(...) : l'id est un bigint, et la doc manipule les ids sous forme de chaîne.
   private toSafe(user: User) {
-    return { id: String(user.id), email: user.email, emailVerified: user.emailVerified };
+    return {
+      id: String(user.id),
+      email: user.email,
+      displayName: user.displayName ?? null,
+      emailVerified: user.emailVerified,
+      role: user.role,
+      systemRole: user.systemRole,
+    };
   }
 
   async confirmEmail(token: string): Promise<void> {

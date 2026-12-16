@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+
+.dashboard {
+  padding: clamp(2.5rem, 7vh, 5rem) 0 2rem;
+}
+
+.welcome {
+  max-width: 47rem;
+  margin: 0 0 3rem;
+}
+
+.eyebrow {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+h1,
+h2 {
+  margin: 0;
+  color: var(--color-heading);
+  font-family: Inter, 'Segoe UI', sans-serif;
+  letter-spacing: -0.055em;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
+  line-height: 1.12;
+}
+
+h1 span {
+  color: var(--color-accent);
+}
+
+.intro {
+  max-width: 43rem;
+  margin: 1.1rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.account-email {
+  margin: 0.75rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.account-email strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.verification {
+  max-width: 40rem;
+  margin: 1.5rem 0 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-warning-border);
+  border-radius: 0.6rem;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.next-step {
+  display: flex;
+  max-width: 47rem;
+  gap: 1rem;
+  padding: 1.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: var(--color-surface);
+}
+
+.step-icon {
+  display: grid;
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.7rem;
+  color: var(--color-accent-soft-text);
+  background: var(--color-accent-soft);
+  font-size: 1.2rem;
+}
+
+h2 {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.next-step p {
+  margin: 0.45rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 540px) {
+  .dashboard {
+    padding-top: 2.5rem;
+  }
+
+  .welcome {
+    margin-bottom: 2rem;
+  }
+}

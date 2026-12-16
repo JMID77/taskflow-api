@@ -1,0 +1,58 @@
+<main class="account-page">
+  <a class="brand account-brand" routerLink="/login" aria-label="Taskflow">
+    <span class="brand-mark" aria-hidden="true">t</span>
+    <span>taskflow</span>
+  </a>
+
+  <section class="account-card">
+    <p class="eyebrow">VÉRIFICATION DE L'ADRESSE</p>
+    <h2>Renvoyer le lien</h2>
+    <p class="subtitle">Saisissez l'adresse utilisée lors de l'inscription.</p>
+
+    @if (requestSent()) {
+      <p class="form-success" role="status">
+        Si un compte non vérifié existe pour cette adresse, un e-mail de vérification vient d'être
+        envoyé.
+      </p>
+      <a class="text-link" routerLink="/login">Retour à la connexion</a>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label for="email">Adresse e-mail</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="vous@exemple.fr"
+          [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          [attr.aria-describedby]="
+            form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null
+          "
+        />
+        @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+          <span class="field-error" id="email-error">L'adresse e-mail est obligatoire.</span>
+        } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+          <span class="field-error" id="email-error">Saisissez une adresse e-mail valide.</span>
+        }
+
+        @if (errorMessage()) {
+          <p class="form-error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <button type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Envoi en cours…' : 'Renvoyer le lien' }}
+          @if (!isSubmitting()) {
+            <span aria-hidden="true">→</span>
+          }
+        </button>
+      </form>
+
+      <p class="signup-link">
+        Vous avez retrouvé votre lien ?
+        <a routerLink="/login">Se connecter</a>
+      </p>
+    }
+  </section>
+
+  <p class="copyright">© Taskflow · Organisez le travail, simplement.</p>
+</main>

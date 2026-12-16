@@ -1,0 +1,208 @@
+<div class="app-shell">
+  <header class="app-header">
+    <div class="header-top">
+      <a class="brand" routerLink="/dashboard" aria-label="Taskflow, accueil">
+        <span class="brand-mark" aria-hidden="true">t</span>
+        <span>taskflow</span>
+      </a>
+
+      <div class="profile-actions">
+        <div class="organization-controls">
+          @if (organizations().length > 1) {
+            <label class="organization-label" for="active-organization">Organisation</label>
+            <select
+              id="active-organization"
+              class="organization-select"
+              [value]="activeOrganization()?.id ?? ''"
+              (change)="selectOrganization($event)"
+            >
+              <option value="" disabled>Choisir une organisation</option>
+              @for (organization of organizations(); track organization.id) {
+                <option [value]="organization.id">{{ organization.name }}</option>
+              }
+            </select>
+          } @else if (activeOrganization(); as organization) {
+            <span class="active-organization">{{ organization.name }}</span>
+          }
+          @if (canCreateOrganization() && organizations().length > 0) {
+            <button
+              class="organization-create-button"
+              type="button"
+              (click)="openOrganizationForm()"
+            >
+              Nouvelle organisation
+            </button>
+          }
+        </div>
+        @if (user(); as currentUser) {
+          <div class="profile">
+            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+            <span class="profile-copy">
+              <span class="profile-name">{{ currentUser.displayName || currentUser.email }}</span>
+              <span class="profile-role">{{ roleLabel() }}</span>
+            </span>
+          </div>
+        }
+        <button
+          class="sign-out-button"
+          type="button"
+          (click)="signOut()"
+          [disabled]="isSigningOut()"
+        >
+          {{ isSigningOut() ? 'Déconnexion…' : 'Se déconnecter' }}
+        </button>
+      </div>
+    </div>
+
+    <nav class="primary-navigation" aria-label="Navigation principale">
+      <a
+        class="nav-link"
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Vue d’ensemble
+      </a>
+      @if (canManageProjects()) {
+        <a
+          class="nav-link"
+          routerLink="/projects"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Projets
+        </a>
+      } @else {
+        <span class="nav-link nav-link-disabled" aria-disabled="true">
+          Projets <span class="nav-status">Accès limité</span>
+        </span>
+      }
+      <span class="nav-link nav-link-disabled" aria-disabled="true">
+        Tâches <span class="nav-status">À venir</span>
+      </span>
+      @if (activeOrganization()?.role === 'OWNER' || activeOrganization()?.role === 'SYSTEM') {
+        <a
+          class="nav-link"
+          routerLink="/users"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Invitations
+        </a>
+      } @else if (activeOrganization()?.role === 'MANAGER') {
+        <a
+          class="nav-link"
+          routerLink="/users"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Invitations
+        </a>
+      }
+    </nav>
+
+    @if (signOutError()) {
+      <p class="sign-out-error" role="alert">{{ signOutError() }}</p>
+    }
+  </header>
+
+  <main class="page-content">
+    @if (isLoadingOrganizations() && !isOrganizationsLoaded()) {
+      <p class="organization-loading" role="status">Chargement de vos organisations…</p>
+    } @else if (organizationLoadError()) {
+      <section class="organization-panel" role="alert">
+        <h1>Organisations indisponibles</h1>
+        <p>{{ organizationLoadError() }}</p>
+        <button class="primary-button" type="button" (click)="loadOrganizations()">
+          Réessayer
+        </button>
+      </section>
+    } @else if (organizations().length === 0) {
+      <section class="organization-panel" aria-labelledby="organization-setup-heading">
+        <p class="eyebrow">CONFIGURATION DE L’ESPACE</p>
+        <h1 id="organization-setup-heading">Créez votre organisation</h1>
+        <p>
+          Votre espace est prêt à être configuré. Créez une organisation pour commencer à y ajouter
+          des gestionnaires et des membres.
+        </p>
+        <ng-container *ngTemplateOutlet="organizationFormTemplate" />
+      </section>
+    } @else if (!activeOrganization()) {
+      <section class="organization-panel" aria-labelledby="organization-select-heading">
+        <p class="eyebrow">CHOIX DE L’ESPACE</p>
+        <h1 id="organization-select-heading">Sélectionnez une organisation</h1>
+        <p>Choisissez l’organisation dont vous souhaitez consulter les projets et les membres.</p>
+        <label class="organization-label" for="organization-setup-select">Organisation</label>
+        <select
+          id="organization-setup-select"
+          class="organization-select organization-select-large"
+          (change)="selectOrganization($event)"
+        >
+          <option value="" selected disabled>Choisir une organisation</option>
+          @for (organization of organizations(); track organization.id) {
+            <option [value]="organization.id">{{ organization.name }}</option>
+          }
+        </select>
+      </section>
+    } @else {
+      @if (isOrganizationFormOpen()) {
+        <section class="organization-panel organization-create-panel">
+          <div>
+            <p class="eyebrow">NOUVEL ESPACE</p>
+            <h2>Créer une organisation</h2>
+          </div>
+          <ng-container *ngTemplateOutlet="organizationFormTemplate" />
+        </section>
+      }
+      <router-outlet />
+    }
+  </main>
+</div>
+
+<ng-template #organizationFormTemplate>
+  <form [formGroup]="organizationForm" (ngSubmit)="createOrganization()" novalidate>
+    <label class="organization-label" for="organization-name">Nom de l’organisation</label>
+    <input
+      id="organization-name"
+      type="text"
+      formControlName="name"
+      maxlength="250"
+      autocomplete="organization"
+      placeholder="Ex. Atelier Acme"
+      [attr.aria-invalid]="
+        organizationForm.controls.name.touched && organizationForm.controls.name.invalid
+      "
+    />
+    @if (organizationForm.controls.name.touched && organizationForm.controls.name.invalid) {
+      <span class="organization-field-error">
+        Le nom doit contenir entre 3 et 250 caractères.
+      </span>
+    }
+    @if (createOrganizationError()) {
+      <p class="organization-error" role="alert">{{ createOrganizationError() }}</p>
+    }
+    <div class="organization-form-actions">
+      @if (organizations().length > 0) {
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="cancelOrganizationForm()"
+          [disabled]="isCreatingOrganization()"
+        >
+          Annuler
+        </button>
+      }
+      <button
+        class="primary-button"
+        type="submit"
+        [disabled]="isCreatingOrganization() || organizationForm.invalid"
+      >
+        {{ isCreatingOrganization() ? 'Création…' : 'Créer l’organisation' }}
+      </button>
+    </div>
+  </form>
+</ng-template>

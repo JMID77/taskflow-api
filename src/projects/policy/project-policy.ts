@@ -1,6 +1,6 @@
 import { Policy, type PolicyBefore } from '@nestjs/authorization';
 import { Project } from '../entities/project.entity';
-import { User, UserRole } from '../../users/entities/user.entity';
+import { User, UserRole, UserSystemRole } from '../../users/entities/user.entity';
 import { isManagerOf } from '../../auth/policy/is-manager-of.policy';
 
 
@@ -8,7 +8,7 @@ import { isManagerOf } from '../../auth/policy/is-manager-of.policy';
 export class ProjectPolicy implements PolicyBefore<User> {
   // L'administrateur est un super utilisateur : il passe toutes les règles ci-dessous.
   before(user: User | null) {
-    if (user?.role === UserRole.ADMIN) {
+    if (user?.systemRole === UserSystemRole.SYSTEM) {
       return true;
     }
   }
