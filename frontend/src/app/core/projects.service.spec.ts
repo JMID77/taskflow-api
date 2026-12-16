@@ -65,4 +65,31 @@ describe('ProjectsService', () => {
     expect(request.request.body).toEqual({ name: 'Projet alpha' });
     request.flush({ id: 42, name: 'Projet alpha', manager: null });
   });
+
+  it('normalizes user display names in project responses', () => {
+    let response: import('./project.models').Project | undefined;
+    service.getById(42).subscribe((project) => (response = project));
+
+    http.expectOne('/api/v1/projects/42').flush({
+      id: 42,
+      name: 'Projet alpha',
+      manager: {
+        id: 7,
+        email: 'manager@example.com',
+        display_name: 'Project Manager',
+        role: 'MANAGER',
+      },
+      members: [
+        {
+          id: 9,
+          email: 'member@example.com',
+          display_name: 'Project Member',
+          role: 'MEMBER',
+        },
+      ],
+    });
+
+    expect(response?.manager?.displayName).toBe('Project Manager');
+    expect(response?.members?.[0].displayName).toBe('Project Member');
+  });
 });

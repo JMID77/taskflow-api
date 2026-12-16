@@ -95,7 +95,9 @@ export class AuthController {
   @HttpCode(200)
   async forgotPassword(@Body() body: ForgotPasswordDto) {
     await this.credentialsService.requestPasswordReset(body.email);
-    return { message: 'Si un compte existe pour cette adresse, un email vient d’être envoyé.' };
+    return {
+      message: 'Si un compte existe pour cette adresse, vous recevrez un email de réinitialisation.',
+    };
   }
 
   @ApiOperation({ summary: 'Reset a password using its one-time token.' })

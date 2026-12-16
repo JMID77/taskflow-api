@@ -1,7 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Project, ProjectId } from './project.models';
+import { Observable, map } from 'rxjs';
+import {
+  Project,
+  ProjectId,
+  ProjectResponse,
+  normalizeProjectResponse,
+} from './project.models';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
@@ -9,23 +14,31 @@ export class ProjectsService {
   private readonly apiUrl = '/api/v1/projects';
 
   getAll(): Observable<Project[]> {
-    return this.http.get<Project[]>(this.apiUrl, { withCredentials: true });
+    return this.http
+      .get<ProjectResponse[]>(this.apiUrl, { withCredentials: true })
+      .pipe(map((projects) => projects.map(normalizeProjectResponse)));
   }
 
   getById(id: ProjectId): Observable<Project> {
-    return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true });
+    return this.http
+      .get<ProjectResponse>(`${this.apiUrl}/${id}`, { withCredentials: true })
+      .pipe(map(normalizeProjectResponse));
   }
 
   create(name: string, managerId?: number): Observable<Project> {
-    return this.http.post<Project>(this.apiUrl, this.toRequestBody(name, managerId), {
-      withCredentials: true,
-    });
+    return this.http
+      .post<ProjectResponse>(this.apiUrl, this.toRequestBody(name, managerId), {
+        withCredentials: true,
+      })
+      .pipe(map(normalizeProjectResponse));
   }
 
   update(id: ProjectId, name: string, managerId?: number): Observable<Project> {
-    return this.http.patch<Project>(`${this.apiUrl}/${id}`, this.toRequestBody(name, managerId), {
-      withCredentials: true,
-    });
+    return this.http
+      .patch<ProjectResponse>(`${this.apiUrl}/${id}`, this.toRequestBody(name, managerId), {
+        withCredentials: true,
+      })
+      .pipe(map(normalizeProjectResponse));
   }
 
   addMember(

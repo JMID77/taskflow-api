@@ -8,6 +8,7 @@ import { describeAuthError } from './auth-error';
 import { AuthService } from './auth.service';
 import { OrganizationRole } from './organization.models';
 import { OrganizationsService } from './organizations.service';
+import { ThemeToggleComponent } from './theme-toggle.component';
 
 const ROLE_LABELS: Record<OrganizationRole, string> = {
   OWNER: 'Propriétaire',
@@ -25,7 +26,14 @@ const trimmedOrganizationName: ValidatorFn = (control) => {
 
 @Component({
   selector: 'app-shell',
-  imports: [NgTemplateOutlet, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [
+    NgTemplateOutlet,
+    ReactiveFormsModule,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    ThemeToggleComponent,
+  ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })
@@ -54,6 +62,8 @@ export class AppShellComponent implements OnInit {
       this.organizations().some((organization) => ['OWNER', 'SYSTEM'].includes(organization.role)),
   );
   protected readonly isOrganizationFormOpen = signal(false);
+  protected readonly isSidebarCollapsed = signal(false);
+  protected readonly isMobileNavigationOpen = signal(false);
   protected readonly isCreatingOrganization = signal(false);
   protected readonly createOrganizationError = signal('');
   protected readonly initials = computed(() => {
@@ -85,8 +95,21 @@ export class AppShellComponent implements OnInit {
   protected selectOrganization(event: Event): void {
     const organizationId = (event.target as HTMLSelectElement).value;
     if (this.organizationsService.setActiveOrganization(organizationId)) {
+      this.closeMobileNavigation();
       void this.router.navigateByUrl('/dashboard');
     }
+  }
+
+  protected toggleSidebar(): void {
+    this.isSidebarCollapsed.update((collapsed) => !collapsed);
+  }
+
+  protected toggleMobileNavigation(): void {
+    this.isMobileNavigationOpen.update((open) => !open);
+  }
+
+  protected closeMobileNavigation(): void {
+    this.isMobileNavigationOpen.set(false);
   }
 
   protected openOrganizationForm(): void {

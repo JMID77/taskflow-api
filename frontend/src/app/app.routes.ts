@@ -69,6 +69,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'tasks',
+        loadComponent: () =>
+          import('./features/tasks/tasks.component').then((module) => module.TasksComponent),
+      },
+      {
         path: 'users',
         loadComponent: () =>
           import('./features/users/invitations.component').then(

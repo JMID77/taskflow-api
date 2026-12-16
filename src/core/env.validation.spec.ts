@@ -20,6 +20,7 @@ describe('environment validation', () => {
 
     expect(config.DB_SYNCHRONIZE).toBe('false');
     expect(config.DB_LOGGING).toBe('false');
+    expect(config.MAIL_SECURE).toBe('false');
     expect(config.FRONTEND_URL).toBe('http://localhost:4200');
   });
 
@@ -35,6 +36,25 @@ describe('environment validation', () => {
     expect(() => validate({
       ...requiredEnvironment,
       DB_SYNCHRONIZE: 'yes',
+    })).toThrow(/Erreur de validation/);
+  });
+
+  it('accepts SMTP authentication only when both credentials are provided', () => {
+    expect(() => validate({
+      ...requiredEnvironment,
+      MAIL_USER: 'smtp-user',
+      MAIL_PASSWORD: 'smtp-password',
+      MAIL_SECURE: 'true',
+    })).not.toThrow();
+
+    expect(() => validate({
+      ...requiredEnvironment,
+      MAIL_USER: 'smtp-user',
+    })).toThrow(/Erreur de validation/);
+
+    expect(() => validate({
+      ...requiredEnvironment,
+      MAIL_PASSWORD: 'smtp-password',
     })).toThrow(/Erreur de validation/);
   });
 });

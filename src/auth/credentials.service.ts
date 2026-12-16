@@ -129,8 +129,12 @@ export class CredentialsService {
       const token = await this.authTokenService.create(user.id, AuthTokenType.PASSWORD_RESET);
       await this.mailService.sendPasswordResetEmail(user.email, token);
     } catch (error) {
+      const errorCode =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String(error.code)
+          : 'UNKNOWN';
       this.logger.error(
-        `Échec de l'envoi du mail de réinitialisation pour l'utilisateur ${user.id}`,
+        `Échec de la demande de réinitialisation pour l'utilisateur ${user.id} (code : ${errorCode})`,
         error instanceof Error ? error.stack : String(error),
       );
     }

@@ -222,6 +222,8 @@ Use `.env.example` as the configuration reference. Important settings include:
 | `DB_SYNCHRONIZE`                                                  | TypeORM schema synchronization; development only                 |
 | `DB_LOGGING`                                                      | Enable TypeORM query logging                                     |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`                             | Outgoing mail transport                                          |
+| `MAIL_SECURE`                                                     | Use implicit TLS for SMTP (default `false`; set `true` for port 465) |
+| `MAIL_USER`, `MAIL_PASSWORD`                                      | Optional SMTP credentials; provide both when required            |
 | `APP_URL`                                                         | Legacy public application URL                                    |
 | `FRONTEND_URL`                                                    | Frontend base URL used for email verification and reset links    |
 | `SESSION_IDLE_TTL`                                                | Idle session lifetime (default `7d`)                             |
@@ -244,10 +246,10 @@ Back up and verify the target database before running migrations. The Docker
 image expects configuration through environment variables; it does not include
 a `.env` file.
 
-The password-reset email currently points to a frontend route that is not part
-of this API repository. Until a client is connected, retrieve the reset token
-from the development Mailpit inbox and submit it to
-`POST /api/v1/auth/reset-password`.
+Password-reset emails link to the frontend route at
+`FRONTEND_URL/reset-password`. In development, open the email in the Mailpit
+inbox at <http://localhost:8025>; the reset link is also visible there for
+testing.
 
 ## Tests and quality checks
 

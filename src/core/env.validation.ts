@@ -1,5 +1,15 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsIn, IsNumber, IsOptional, IsString, Matches, validateSync } from 'class-validator';
+import {
+  IsEnum,
+  IsIn,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Matches,
+  ValidateIf,
+  validateSync,
+} from 'class-validator';
 
 enum Environment {
   Development = 'DEV',
@@ -48,6 +58,19 @@ class EnvironmentVariables {
 
   @IsString()
   MAIL_FROM: string;
+
+  @IsIn(['true', 'false'])
+  MAIL_SECURE = 'false';
+
+  @ValidateIf((environment: EnvironmentVariables) => Boolean(environment.MAIL_PASSWORD))
+  @IsString()
+  @IsNotEmpty()
+  MAIL_USER?: string;
+
+  @ValidateIf((environment: EnvironmentVariables) => Boolean(environment.MAIL_USER))
+  @IsString()
+  @IsNotEmpty()
+  MAIL_PASSWORD?: string;
 
   @IsString()
   APP_URL: string;

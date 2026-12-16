@@ -58,6 +58,9 @@ services:
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       MAIL_FROM: "${MAIL_FROM:-Taskflow <no-reply@taskflow.local>}"
+      MAIL_SECURE: ${MAIL_SECURE:-false}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       APP_URL: ${APP_URL:-http://localhost:3000}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
       SESSION_IDLE_TTL: ${SESSION_IDLE_TTL:-7d}

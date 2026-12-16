@@ -9,7 +9,7 @@ import { OrganizationMembership, OrganizationRole } from '../../src/organization
 import { Organization } from '../../src/organizations/entities/organization.entity';
 import { Project } from '../../src/projects/entities/project.entity';
 import { User, UserRole } from '../../src/users/entities/user.entity';
-import { createUser, loginAs } from '../helpers/users';
+import { createUser, getHistoricalOrganization, loginAs } from '../helpers/users';
 
 type Agent = ReturnType<typeof request.agent>;
 
@@ -42,9 +42,7 @@ describe('Organisation : isolation des ressources', () => {
     projectRepo = app.get(getRepositoryToken(Project));
     userRepo = app.get(getRepositoryToken(User));
 
-    const historicalOrganization = await organizationRepo.findOneByOrFail({
-      name: 'Organisation historique',
-    });
+    const historicalOrganization = await getHistoricalOrganization(app);
     const ownerUser = await createUser(app, UserRole.ADMIN, `scope-owner-${tag}`);
     const legacyManagerUser = await createUser(app, UserRole.MANAGER, `scope-legacy-manager-${tag}`);
     const managerUser = await createUser(app, UserRole.MANAGER, `scope-manager-${tag}`);

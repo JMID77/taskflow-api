@@ -1,0 +1,328 @@
+<main class="tasks-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ESPACE DE TRAVAIL</p>
+      <h1>Tâches</h1>
+      <p class="page-description">
+        @if (role() === 'MEMBER') {
+          Retrouvez vos tâches et mettez à jour leur avancement.
+        } @else {
+          Organisez les tâches de vos projets et suivez leur progression.
+        }
+      </p>
+    </div>
+    @if (canManageTasks()) {
+      <button class="primary-button" type="button" (click)="startCreate()">Nouvelle tâche</button>
+    }
+  </header>
+
+  @if (successMessage()) {
+    <p class="success-message" role="status">{{ successMessage() }}</p>
+  }
+
+  @if (!organization()) {
+    <section class="notice-card" role="status">
+      <h2>Organisation requise</h2>
+      <p>Sélectionnez une organisation pour accéder aux tâches.</p>
+    </section>
+  } @else if (canManageTasks() && (projectsError() || membersError())) {
+    <div class="error-message" role="alert">
+      <span>{{ projectsError() || membersError() }}</span>
+      <button class="inline-button" type="button" (click)="loadOptions()">Réessayer</button>
+    </div>
+  }
+
+  @if (formMode()) {
+    <section class="form-card" aria-labelledby="task-form-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">{{ formMode() === 'create' ? 'NOUVELLE' : 'MODIFICATION' }}</p>
+          <h2 id="task-form-heading">
+            {{ formMode() === 'create' ? 'Créer une tâche' : 'Modifier la tâche' }}
+          </h2>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submitForm()" novalidate>
+        @if (canManageTasks()) {
+          <label for="task-title">Titre</label>
+          <input
+            id="task-title"
+            type="text"
+            formControlName="title"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="Ex. Préparer la revue de conception"
+            [attr.aria-invalid]="showTitleError()"
+            [attr.aria-describedby]="showTitleError() ? 'task-title-error' : null"
+          />
+          @if (showTitleError()) {
+            <span class="field-error" id="task-title-error">
+              @if (form.controls.title.hasError('required')) {
+                Le titre est obligatoire.
+              } @else if (form.controls.title.hasError('minlength')) {
+                Le titre doit contenir au moins 5 caractères.
+              } @else if (form.controls.title.hasError('maxlength')) {
+                Le titre ne peut pas dépasser 200 caractères.
+              }
+            </span>
+          }
+        } @else {
+          <p class="task-title-readonly">{{ selectedTask()?.title }}</p>
+        }
+
+        <label for="task-description">Description</label>
+        <textarea
+          id="task-description"
+          rows="4"
+          formControlName="description"
+          placeholder="Détails ou notes de progression"
+        ></textarea>
+
+        <div class="form-grid">
+          <div>
+            <label for="task-status">Statut</label>
+            <select id="task-status" formControlName="status">
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ statusLabels[status] }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="task-due-date">Échéance</label>
+            <input id="task-due-date" type="date" formControlName="dueDate" />
+          </div>
+        </div>
+
+        @if (canManageTasks()) {
+          <label for="task-project">Projet</label>
+          @if (isLoadingProjects()) {
+            <p class="field-hint" role="status">Chargement des projets…</p>
+          } @else if (projects().length > 0) {
+            <select id="task-project" formControlName="projectId">
+              <option value="">Choisir un projet</option>
+              @for (project of projects(); track project.id) {
+                <option [value]="projectIdValue(project)">{{ project.name }}</option>
+              }
+            </select>
+          } @else {
+            <p class="field-hint">
+              Aucun projet disponible.
+              <a class="inline-link" routerLink="/projects">Créer un projet</a>
+            </p>
+          }
+
+          <label for="task-assignee">Membre assigné</label>
+          @if (isLoadingMembers()) {
+            <p class="field-hint" role="status">Chargement des membres…</p>
+          } @else if (members().length > 0) {
+            <select id="task-assignee" formControlName="ownerId">
+              <option value="">Choisir un membre</option>
+              @for (member of members(); track member.id) {
+                <option [value]="memberIdValue(member)">
+                  {{ member.displayName || member.email }} — {{ member.email }}
+                </option>
+              }
+            </select>
+          } @else {
+            <p class="field-hint">
+              Aucun membre disponible. Invitez d’abord un membre dans l’organisation.
+              <a class="inline-link" routerLink="/users">Invitations</a>
+            </p>
+          }
+        }
+
+        @if (formError()) {
+          <p class="error-message" role="alert">{{ formError() }}</p>
+        }
+
+        <div class="form-actions">
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="cancelForm()"
+            [disabled]="isSaving()"
+          >
+            Annuler
+          </button>
+          <button
+            class="primary-button"
+            type="submit"
+            [disabled]="isSaving() || form.invalid || (canManageTasks() && optionsUnavailable())"
+          >
+            {{ isSaving() ? 'Enregistrement…' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  } @else if (selectedTask(); as task) {
+    <section class="detail-card" aria-labelledby="task-detail-heading">
+      <button class="back-button" type="button" (click)="closeTask()">
+        <span aria-hidden="true">←</span> Retour aux tâches
+      </button>
+
+      @if (isLoadingDetails()) {
+        <p class="loading-message" role="status">Chargement de la tâche…</p>
+      } @else if (detailsError()) {
+        <p class="error-message" role="alert">{{ detailsError() }}</p>
+        <button class="secondary-button" type="button" (click)="openTask(task)">Réessayer</button>
+      } @else {
+        <div class="detail-heading">
+          <div>
+            <p class="eyebrow">DÉTAIL DE LA TÂCHE</p>
+            <h2 id="task-detail-heading">{{ task.title }}</h2>
+          </div>
+          <span
+            class="status-badge"
+            [class.status-todo]="task.status === 'TODO'"
+            [class.status-in_progress]="task.status === 'IN_PROGRESS'"
+            [class.status-done]="task.status === 'DONE'"
+          >
+            {{ statusLabel(task.status) }}
+          </span>
+        </div>
+
+        <p class="task-description">{{ task.description || 'Aucune description.' }}</p>
+        <dl class="task-metadata">
+          <div>
+            <dt>Projet</dt>
+            <dd>{{ projectName(task.project) }}</dd>
+          </div>
+          <div>
+            <dt>Membre assigné</dt>
+            <dd>{{ memberName(task.owner) }}</dd>
+          </div>
+          <div>
+            <dt>Échéance</dt>
+            <dd>{{ dueDateLabel(task.dueDate) }}</dd>
+          </div>
+        </dl>
+
+        @if (deleteError()) {
+          <p class="error-message" role="alert">{{ deleteError() }}</p>
+        }
+
+        @if (isDeleteConfirmationOpen()) {
+          <div class="delete-confirmation" role="group" aria-labelledby="delete-task-heading">
+            <p id="delete-task-heading">Confirmer la suppression de cette tâche ?</p>
+            <div class="form-actions">
+              <button
+                class="secondary-button"
+                type="button"
+                (click)="cancelDelete()"
+                [disabled]="isDeleting()"
+              >
+                Annuler
+              </button>
+              <button
+                class="danger-button"
+                type="button"
+                (click)="confirmDelete()"
+                [disabled]="isDeleting()"
+              >
+                {{ isDeleting() ? 'Suppression…' : 'Confirmer la suppression' }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="form-actions">
+            <button class="primary-button" type="button" (click)="startEdit()">
+              {{ canManageTasks() ? 'Modifier la tâche' : 'Mettre à jour mon avancement' }}
+            </button>
+            @if (canManageTasks()) {
+              <button class="danger-button" type="button" (click)="requestDelete()">
+                Supprimer
+              </button>
+            }
+          </div>
+        }
+      }
+    </section>
+  } @else {
+    <section class="task-toolbar" aria-label="Filtres des tâches">
+      <label for="task-search">Rechercher</label>
+      <input
+        id="task-search"
+        type="search"
+        placeholder="Titre, projet ou membre"
+        (input)="setSearchTerm($event)"
+      />
+      <label for="task-status-filter">Statut</label>
+      <select id="task-status-filter" (change)="setStatusFilter($event)">
+        <option value="ALL">Tous les statuts</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </section>
+
+    @if (isLoadingTasks()) {
+      <p class="loading-message" role="status">Chargement des tâches…</p>
+    } @else if (tasksError()) {
+      <div class="error-message" role="alert">
+        <span>{{ tasksError() }}</span>
+        <button class="inline-button" type="button" (click)="loadTasks()">Réessayer</button>
+      </div>
+    } @else if (filteredTasks().length > 0) {
+      <section class="task-list" aria-label="Liste des tâches">
+        @for (task of filteredTasks(); track task.id) {
+          <article class="task-card">
+            <div class="task-card-main">
+              <span
+                class="status-dot"
+                [class.status-dot-todo]="task.status === 'TODO'"
+                [class.status-dot-in_progress]="task.status === 'IN_PROGRESS'"
+                [class.status-dot-done]="task.status === 'DONE'"
+              ></span>
+              <div class="task-card-copy">
+                <h2>
+                  <button class="task-open" type="button" (click)="openTask(task)">
+                    {{ task.title }}
+                  </button>
+                </h2>
+                <p>{{ projectName(task.project) }} · {{ memberName(task.owner) }}</p>
+              </div>
+            </div>
+            <div class="task-card-meta">
+              <span
+                class="status-badge"
+                [class.status-todo]="task.status === 'TODO'"
+                [class.status-in_progress]="task.status === 'IN_PROGRESS'"
+                [class.status-done]="task.status === 'DONE'"
+              >
+                {{ statusLabel(task.status) }}
+              </span>
+              <span class="task-due-date">{{ dueDateLabel(task.dueDate) }}</span>
+            </div>
+          </article>
+        }
+      </section>
+    } @else if (tasks().length > 0) {
+      <section class="notice-card">
+        <h2>Aucun résultat</h2>
+        <p>Modifiez les filtres pour retrouver vos tâches.</p>
+      </section>
+    } @else {
+      <section class="notice-card">
+        <h2>Aucune tâche pour le moment</h2>
+        <p>
+          @if (canManageTasks()) {
+            Créez une tâche dans l’un de vos projets et attribuez-la à un membre.
+          } @else {
+            Vos tâches apparaîtront ici lorsqu’un gestionnaire vous en attribuera.
+          }
+        </p>
+        @if (canManageTasks()) {
+          <button
+            class="primary-button"
+            type="button"
+            (click)="startCreate()"
+            [disabled]="optionsUnavailable()"
+          >
+            Créer une tâche
+          </button>
+        }
+      </section>
+    }
+  }
+</main>

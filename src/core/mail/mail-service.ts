@@ -8,10 +8,13 @@ export class MailService {
     private readonly transporter: Transporter;
 
     constructor(private readonly config: ConfigService) {
+        const user = this.config.get<string>('MAIL_USER');
+        const password = this.config.get<string>('MAIL_PASSWORD');
         this.transporter = createTransport({
             host: this.config.get<string>('MAIL_HOST'),
             port: Number(this.config.get('MAIL_PORT')),
-            secure: false, // Mailpit en développement : pas de TLS
+            secure: this.config.get<string>('MAIL_SECURE') === 'true',
+            ...(user && password ? { auth: { user, pass: password } } : {}),
         });
     }
 

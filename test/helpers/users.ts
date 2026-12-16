@@ -4,17 +4,43 @@ import { PasswordHasher } from '@nestjs/authentication';
 import request from 'supertest';
 import { User, UserRole } from '../../src/users/entities/user.entity';
 import { UserSystemRole } from '../../src/users/entities/user.entity';
-import { OrganizationMembership, OrganizationRole } from '../../src/organizations/entities/organization-membership.entity';
+import {
+  OrganizationMembership,
+  OrganizationRole,
+} from '../../src/organizations/entities/organization-membership.entity';
 import { Organization } from '../../src/organizations/entities/organization.entity';
+import { DataSource } from 'typeorm';
 
 export const TEST_PASSWORD = 'Password123!';
 
-export async function createUser(app: INestApplication, role: UserRole, tag: string) {
+export async function getHistoricalOrganization(
+  app: INestApplication,
+): Promise<Organization> {
+  const dataSource = app.get(DataSource);
+  return dataSource.transaction(async (manager) => {
+    await manager.query('SELECT pg_advisory_xact_lock(1749281234)');
+    const organizations = manager.getRepository(Organization);
+    const existing = await organizations.findOneBy({
+      name: 'Organisation historique',
+    });
+    return (
+      existing ??
+      organizations.save(
+        organizations.create({ name: 'Organisation historique' }),
+      )
+    );
+  });
+}
+
+export async function createUser(
+  app: INestApplication,
+  role: UserRole,
+  tag: string,
+) {
   const repo = app.get(getRepositoryToken(User));
-  const organizationRepo = app.get(getRepositoryToken(Organization));
   const membershipRepo = app.get(getRepositoryToken(OrganizationMembership));
   const hasher = app.get(PasswordHasher, { strict: false });
-  const organization = await organizationRepo.findOneByOrFail({ name: 'Organisation historique' });
+  const organization = await getHistoricalOrganization(app);
   const user = await repo.save(
     repo.create({
       email: `test-${tag}-${Date.now()}@example.com`,

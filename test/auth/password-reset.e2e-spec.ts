@@ -8,6 +8,7 @@ import { setupApp } from "../../src/app.setup";
 import { User, UserRole } from "../../src/users/entities/user.entity";
 import { MailService } from "../../src/core/mail/mail-service";
 import { createUser } from "../helpers/users";
+import { waitForMail } from "../helpers/mailpit";
 
 /*
 >> npm run test:e2e -- auth/password-reset
@@ -50,8 +51,13 @@ describe('Mot de passe oublié', () => {
     expect(sendSpy).toHaveBeenCalledTimes(1);
     expect(known.body).toEqual(unknown.body);
 
-    token = sendSpy.mock.calls[0][1];
-    expect(token).toBeTruthy();
+    const mail = await waitForMail(user.email);
+    expect(mail).not.toBeNull();
+    expect(mail.Subject).toBe('Réinitialisation de votre mot de passe');
+    const tokenMatch = mail.Text.match(/\/reset-password\?token=([^\s]+)/);
+    expect(tokenMatch).not.toBeNull();
+    token = decodeURIComponent(tokenMatch[1]);
+    expect(token).toBe(sendSpy.mock.calls[0][1]);
   });
 
   it('refuse un jeton invalide', () =>
@@ -96,5 +102,20 @@ describe('Mot de passe oublié', () => {
 
     // L'ancienne session ne marche plus
     await oldSession.get('/api/v1/me').expect(401);
+  });
+
+  it('conserve la réponse générique si la livraison SMTP échoue', async () => {
+    const unknown = await http()
+      .post(`${api}/forgot-password`)
+      .send({ email: `inconnu-${Date.now()}@example.com` })
+      .expect(200);
+
+    sendSpy.mockRejectedValueOnce(new Error('SMTP connection refused'));
+    const failedDelivery = await http()
+      .post(`${api}/forgot-password`)
+      .send({ email: user.email })
+      .expect(200);
+
+    expect(failedDelivery.body).toEqual(unknown.body);
   });
 });
